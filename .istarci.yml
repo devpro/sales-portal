@@ -3,8 +3,8 @@
 runner:
   image: ghcr.io/devpro/ubuntu-dotnet:latest
   images:
-    "markup-lint*": ghcr.io/devpro/debian-node:latest
-    "image-scan*": ghcr.io/devpro/debian-node:latest
+    "markup-lint*": ghcr.io/devpro/ubuntu-node:latest
+    "image-scan*": ghcr.io/devpro/ubuntu-node:latest
   # The scan job builds images and scans them through the host Docker daemon.
   docker: ["image-scan*"]
   # The analysis runs against the SonarQube IstarCI starts on this machine, with a token made there.
