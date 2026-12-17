@@ -23,10 +23,7 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Repositories
         public async Task<T?> FindOneAsync(string id)
         {
             var response = await Client.GetAsync($"/{ResourceName}/{id}");
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception($"The response status \"{response.StatusCode}\" is not a success (reason=\"{response.ReasonPhrase}\")");
-            }
+            response.EnsureSuccessStatusCode();
 
             return await response.Content.ReadFromJsonAsync<T>();
         }
@@ -34,10 +31,7 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Repositories
         public async Task<List<T>> FindAllAsync()
         {
             var response = await Client.GetAsync($"/{ResourceName}");
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception($"The response status \"{response.StatusCode}\" is not a success (reason=\"{response.ReasonPhrase}\")");
-            }
+            response.EnsureSuccessStatusCode();
 
             return await response.Content.ReadFromJsonAsync<List<T>>() ?? [];
         }
@@ -45,30 +39,21 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Repositories
         public async Task<T> CreateAsync(T input)
         {
             var response = await Client.PostAsJsonAsync($"/{ResourceName}", input);
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception($"The response status \"{response.StatusCode}\" is not a success (reason=\"{response.ReasonPhrase}\")");
-            }
+            response.EnsureSuccessStatusCode();
 
-            return await response.Content.ReadFromJsonAsync<T>() ?? throw new Exception("Successful creation but no data received in return");
+            return await response.Content.ReadFromJsonAsync<T>() ?? throw new InvalidOperationException("Successful creation but no data received in return");
         }
 
         public async Task UpdateAsync(string id, T input)
         {
             var response = await Client.PutAsJsonAsync($"/{ResourceName}/{id}", input);
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception($"The response status \"{response.StatusCode}\" is not a success (reason=\"{response.ReasonPhrase}\")");
-            }
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteAsync(string id)
         {
             var response = await Client.DeleteAsync($"/{ResourceName}/{id}");
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception($"The response status \"{response.StatusCode}\" is not a success (reason=\"{response.ReasonPhrase}\")");
-            }
+            response.EnsureSuccessStatusCode();
         }
     }
 }

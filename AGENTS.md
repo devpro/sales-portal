@@ -15,6 +15,7 @@ Project                   | Role
 `src/SalesDomain`         | DTOs shared by the UI and both APIs
 `src/Common.*`            | Reusable ASP.NET Core, MongoDB and data model building blocks
 `test/*.IntegrationTests` | Tests of the CRM Data API against a real MongoDB
+`test/*.UnitTests`        | Tests of the UI and of the CRM Adapter, which need no service
 
 ## Working rules
 
@@ -86,6 +87,7 @@ Applies to Markdown, code comments, commit messages, command output, input descr
 - Tests use xunit v3 on the Microsoft Testing Platform (`global.json`), so a single test runs with `dotnet test --filter-method "*CustomerResourceTest*"`.
 - The integration tests write to the `crm_data_integrationtests` database only, and each test removes what it creates.
 - A log line is a `[LoggerMessage]` method.
+- An accepted Sonar finding is an exclusion in `SonarQube.Analysis.xml`, with its reason.
 - C# style is enforced by `.editorconfig`.
 - Markdown and YAML are linted in CI (`.markdownlint-cli2.yaml`, `.yamllint.yaml`).
 - The GitHub workflows pin `devpro/github-workflow-parts` to one commit of its `main` branch, the same in every job.

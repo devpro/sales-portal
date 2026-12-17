@@ -94,7 +94,7 @@
     {
         if (selected == null)
         {
-            throw new Exception("No selected item");
+            throw new InvalidOperationException("No selected item");
         }
 
         var response = string.IsNullOrEmpty(selected.Id)
@@ -111,7 +111,7 @@
     {
         if (selected == null)
         {
-            throw new Exception("No selected item");
+            throw new InvalidOperationException("No selected item");
         }
 
         await Http.DeleteAsync($"opportunities/{selected.Id}");

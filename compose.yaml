@@ -7,7 +7,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
     ports:
-      - "9001:80"
+      - "9001:8080"
     depends_on:
       - adapter
     cap_add:

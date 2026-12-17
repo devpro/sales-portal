@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace Devpro.Common.AspNetCore.Mvc
 {
     public abstract partial class CrudControllerBase<T> : ControllerBase
-        where T : IDto
+        where T : class, IDto
     {
         private readonly ILogger _logger;
 

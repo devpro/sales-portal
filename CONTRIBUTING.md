@@ -32,7 +32,7 @@ Open [localhost:9001](http://localhost:9001/) in a browser.
 
 Create an image with `docker build . -t salesportalwasmapp -f src/BlazorWasmApp/Dockerfile`.
 
-Runs the image with `docker run -it --rm -p 9001:80 -e ASPNETCORE_ENVIRONMENT=Development salesportalwasmapp`.
+Runs the image with `docker run -it --rm -p 9001:8080 -e ASPNETCORE_ENVIRONMENT=Development salesportalwasmapp`.
 
 Open [localhost:9001](http://localhost:9001/) in a browser.
 
@@ -40,7 +40,7 @@ Open [localhost:9001](http://localhost:9001/) in a browser.
 
 Create an image with `docker build . -t crmadapterwebapi -f src/CrmAdapterWebApi/Dockerfile`.
 
-Runs the image with `docker run -it --rm -p 9002:80 -e ASPNETCORE_ENVIRONMENT=Development crmadapterwebapi`.
+Runs the image with `docker run -it --rm -p 9002:8080 -e ASPNETCORE_ENVIRONMENT=Development crmadapterwebapi`.
 
 Open [localhost:9002/swagger](http://localhost:9002/swagger) in a browser.
 
@@ -48,23 +48,24 @@ Open [localhost:9002/swagger](http://localhost:9002/swagger) in a browser.
 
 Create an image with `docker build . -t crmdatawebapi -f src/CrmDataWebApi/Dockerfile`.
 
-Runs the image with `docker run -it --rm -p 9002:80 -e ASPNETCORE_ENVIRONMENT=Development crmdatawebapi`.
+Runs the image with `docker run -it --rm -p 9003:8080 -e ASPNETCORE_ENVIRONMENT=Development crmdatawebapi`.
 
 Open [localhost:9003/swagger](http://localhost:9003/swagger) in a browser.
 
 ### Debug
 
-Use Chrome to be able to debug the Blazor WebAssembly application (breakpoints are not hit in Firefox). In Visual Studio 2022, click on the Run menu (displaying http for example) and select Chrome as browser.
+Use Chrome to be able to debug the Blazor WebAssembly application (breakpoints are not hit in Firefox).
+In Visual Studio 2022, click on the Run menu (displaying http for example) and select Chrome as browser.
 
 ## Next
 
-* Integrate with [SuiteCRM](https://github.com/salesagility/SuiteCRM) ([Bitnami's Helm chart](https://github.com/bitnami/charts/tree/main/bitnami/suitecrm/#installing-the-chart)).
+- Integrate with [SuiteCRM](https://github.com/salesagility/SuiteCRM) ([Bitnami's Helm chart](https://github.com/bitnami/charts/tree/main/bitnami/suitecrm/#installing-the-chart)).
 
 ## Design
 
 ### .NET librairies
 
-* [jbogard/MongoDB.Driver.Core.Extensions.DiagnosticSources](https://github.com/jbogard/MongoDB.Driver.Core.Extensions.DiagnosticSources)
+- [jbogard/MongoDB.Driver.Core.Extensions.DiagnosticSources](https://github.com/jbogard/MongoDB.Driver.Core.Extensions.DiagnosticSources)
 
 ## Run the pipeline locally
 
