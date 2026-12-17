@@ -1,0 +1,55 @@
+@page "/invite/{Token}"
+@layout AuthLayout
+@inherits LinkPageBase
+@inject AccessStateProvider Access
+@inject NavigationManager Navigation
+@inject ToastService Toasts
+
+<PageTitle>Invitation</PageTitle>
+
+@if (!IsLoaded)
+{
+    <p class="placeholder">Loading...</p>
+}
+else if (Link is null)
+{
+    <ExpiredLink />
+}
+else
+{
+    <form @onsubmit="AcceptAsync" @onsubmit:preventDefault novalidate>
+        <h1 tabindex="-1">Join Sales Portal</h1>
+        <p class="sub">@(string.IsNullOrEmpty(Link.InvitedBy) ? "An admin" : Link.InvitedBy) sent an invitation.</p>
+        <div class="who-line"><Avatar Name="@Link.Email" Class="round" /><span>Account for <strong>@Link.Email</strong>, role @Link.Role</span></div>
+        @if (Error is not null)
+        {
+            <div class="error" role="alert"><Icon Name="alert" /><span>@Error</span></div>
+        }
+        <div class="field">
+            <label for="name">Full name</label>
+            <input class="input" id="name" autocomplete="name" placeholder="First and last name" @bind="name" @bind:event="oninput" />
+        </div>
+        <PasswordInput Id="password" Label="Password" AutoComplete="new-password" @bind-Value="Password" />
+        <PasswordInput Id="confirmation" Label="Confirm the password" AutoComplete="new-password" @bind-Value="Confirmation" />
+        <PasswordChecks IsLongEnough="IsLongEnough" IsSame="IsSame" />
+        <button type="submit" class="btn btn-primary" disabled="@(Busy || !IsSame || string.IsNullOrWhiteSpace(name))">Create the account</button>
+        <p class="auth-foot">The link works once and expires 72 hours after it was created.</p>
+    </form>
+}
+
+@code {
+    private string name = string.Empty;
+
+    protected override AccessLinkKind Kind => AccessLinkKind.Invitation;
+
+    private async Task AcceptAsync()
+    {
+        using var response = await SendAsync("access/invitations/accept", new AcceptInvitationRequest(Token, name, Password));
+        if (response?.IsSuccessStatusCode == true)
+        {
+            Access.SetUser(await response.Content.ReadFromJsonAsync<CurrentUserDto>());
+            Navigation.NavigateTo("");
+            Toasts.Show($"Welcome, {name.Trim().Split(' ')[0]}");
+        }
+    }
+}

@@ -3,7 +3,7 @@ using Microsoft.Playwright;
 namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
 {
     /// <summary>
-    /// Customer and opportunity pages, which have the same list and the same form.
+    /// Customer and opportunity pages, which have the same list and the same side panel.
     /// </summary>
     public sealed class ItemListPage : PageBase
     {
@@ -26,10 +26,7 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
 
         public ILocator NoSelection => Page.GetByText("No item selected");
 
-        public ILocator Card(string name)
-        {
-            return Page.Locator(".card").Filter(new() { Has = Page.GetByRole(AriaRole.Heading, new() { Name = name, Exact = true }) });
-        }
+        public ILocator Item(string name) => Page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
 
         public override async Task WaitForReadyAsync()
         {
@@ -52,7 +49,7 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
 
         public async Task SelectAsync(string name)
         {
-            await Card(name).GetByRole(AriaRole.Link, new() { Name = "More..." }).ClickAsync();
+            await Item(name).ClickAsync();
             await Assertions.Expect(NameInput).ToHaveValueAsync(name);
         }
 
@@ -65,7 +62,7 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
 
         public async Task DeleteAsync()
         {
-            await Page.GetByRole(AriaRole.Button, new() { Name = "Delete" }).ClickAsync();
+            await Page.GetByRole(AriaRole.Button, new() { Name = "Delete", Exact = true }).ClickAsync();
             await Assertions.Expect(NoSelection).ToBeVisibleAsync();
         }
     }

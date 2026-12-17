@@ -9,7 +9,10 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Application__IsHttpsRedirectionEnabled": "false",
         "Application__IsSwaggerEnabled": "true",
+        "Access__InitialAdmin__Email": "admin@localhost.test",
+        "Access__InitialAdmin__Password": "local-admin-password",
         "AllowedOrigins__0": "http://localhost:5268",
+        "CrmDataWebApi__ApiKey": "local-crm-data-api-key",
         "CrmDataWebApi__Url": "http://localhost:5157"
       },
       "dotnetRunMessages": true,
@@ -23,8 +26,11 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Application__IsSwaggerEnabled": "true",
         "Application__IsCertificateValidationSkipped": "true",
+        "Access__InitialAdmin__Email": "admin@localhost.test",
+        "Access__InitialAdmin__Password": "local-admin-password",
         "AllowedOrigins__0": "http://localhost:5268",
         "AllowedOrigins__1": "https://localhost:7212",
+        "CrmDataWebApi__ApiKey": "local-crm-data-api-key",
         "CrmDataWebApi__Url": "https://localhost:7179"
       },
       "dotnetRunMessages": true,

@@ -26,6 +26,23 @@ docker compose <up|start|stop|down>
 
 Open [localhost:9001](http://localhost:9001/) in a browser.
 
+### User access
+
+The CRM Adapter stores the users in MongoDB and creates the first admin at start, when no admin exists.
+`compose.yaml` and the launch settings sign in with `admin@localhost.test` and `local-admin-password`, for local development only.
+An admin invites the other users from the **Users** page, and sends them the link, which works once and expires after 72 hours.
+After 5 failed sign-ins in a row, an account is locked for 15 minutes, and a password reset ends the lock.
+The CRM Data API accepts only the calls that carry its key in the `X-Api-Key` header, and the CRM Adapter sends it.
+
+Setting                           | Role
+----------------------------------|-----------------------------------------------------
+`Access__InitialAdmin__Email`     | Email of the first admin
+`Access__InitialAdmin__Password`  | Password of the first admin, at least 12 characters
+`Access__AnonymousCallsPerMinute` | Limit of the sign-in and link calls, for all clients
+`MongoDb__DatabaseName`           | Database of the users, `crm_access_dev` by default
+`CrmDataWebApi__ApiKey`           | Key the CRM Adapter sends to the CRM Data API
+`Authentication__ApiKey`          | Key the CRM Data API expects, the same value
+
 ### Individual validation
 
 #### Sales Portal WebAssembly image
@@ -48,7 +65,8 @@ Open [localhost:9002/swagger](http://localhost:9002/swagger) in a browser.
 
 Create an image with `docker build . -t crmdatawebapi -f src/CrmDataWebApi/Dockerfile`.
 
-Runs the image with `docker run -it --rm -p 9003:8080 -e ASPNETCORE_ENVIRONMENT=Development crmdatawebapi`.
+Runs the image with `docker run -it --rm -p 9003:8080 -e ASPNETCORE_ENVIRONMENT=Development -e Authentication__ApiKey=local-crm-data-api-key crmdatawebapi`.
+A call to the API sends the same key in the `X-Api-Key` header.
 
 Open [localhost:9003/swagger](http://localhost:9003/swagger) in a browser.
 

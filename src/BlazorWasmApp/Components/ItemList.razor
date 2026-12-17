@@ -1,0 +1,310 @@
+@typeparam TItem where TItem : class, Devpro.Common.DataModel.IDto, new()
+@implements IDisposable
+@inject HttpClient Http
+@inject ToastService Toasts
+@inject ShortcutService Shortcuts
+
+<PageTitle>@Title</PageTitle>
+
+<header class="head">
+    <div>
+        <div class="eyebrow">@Eyebrow</div>
+        <h1 tabindex="-1">@Title</h1>
+        <p class="sub">@Subtitle</p>
+    </div>
+    <div class="actions">
+        <label class="search">
+            <Icon Name="search" />
+            <input class="input" id="search" type="search" placeholder="Search @Title.ToLowerInvariant()" aria-label="Search @Title.ToLowerInvariant()" @bind="search" @bind:event="oninput" />
+            <kbd>/</kbd>
+        </label>
+        <button type="button" class="btn btn-primary" @onclick="ShowCreate">Create <kbd>N</kbd></button>
+    </div>
+</header>
+
+@if (loadError is not null)
+{
+    <div class="error" role="alert">
+        <Icon Name="alert" /><span>@loadError</span>
+        <button type="button" class="linkish" @onclick="LoadAsync">Retry</button>
+    </div>
+}
+
+<div class="work">
+    <section aria-label="@Title list">
+        @if (items is null)
+        {
+            @if (loadError is null)
+            {
+                <div class="card" style="padding: 18px; display: grid; gap: 18px">
+                    <p class="sr-only">Loading...</p>
+                    @foreach (var width in s_skeleton)
+                    {
+                        <div class="skel" style="width: @(width)%"></div>
+                    }
+                </div>
+            }
+        }
+        else if (items.Length == 0)
+        {
+            <div class="card"><EmptyState Title="@($"No {Title.ToLowerInvariant()} yet")">Create the first one to get started.</EmptyState></div>
+        }
+        else if (Visible.Count == 0)
+        {
+            <div class="card"><EmptyState Title="No match" IconName="search">Nothing is named like "@search.Trim()".</EmptyState></div>
+        }
+        else if (Tiles)
+        {
+            <div class="grid">
+                @foreach (var item in Visible)
+                {
+                    <button type="button" class="tile @(IsSelected(item) ? "sel" : null)" aria-label="@item.Name" @onclick="() => SelectAsync(item.Id)">
+                        <Avatar Name="@item.Name" Class="lg round" />
+                        <span><span class="name">@item.Name</span><br /><span class="id">@item.Id</span></span>
+                    </button>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="card" style="overflow: hidden">
+                <table class="table">
+                    <thead>
+                        <tr><th scope="col">Name</th><th scope="col" class="id col">Id</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Visible)
+                        {
+                            <tr class="@(IsSelected(item) ? "sel" : null)">
+                                <td><button type="button" class="row-btn" @onclick="() => SelectAsync(item.Id)"><Avatar Name="@item.Name" />@item.Name</button></td>
+                                <td class="id col">@item.Id</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <aside class="card panel" aria-label="Details">
+        @if (selected is null)
+        {
+            <EmptyState Title="No item selected">Pick @Article @Singular to edit it, or press <kbd>N</kbd> to create one.</EmptyState>
+        }
+        else
+        {
+            <EditForm Model="selected" OnValidSubmit="SaveAsync">
+                <div class="panel-top">
+                    <div class="who">
+                        <Avatar Name="@savedName" Class="@(Tiles ? "lg round" : "lg")" />
+                        <div style="min-width: 0">
+                            <h2>@(IsNew ? $"New {Singular}" : savedName)</h2>
+                            <div class="kind">@(IsNew ? "Not saved yet" : selected.Id)</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-icon" aria-label="Close panel" @onclick="Close"><Icon Name="close" /></button>
+                </div>
+
+                <div class="field">
+                    <label for="item-name">Name</label>
+                    <InputText id="item-name" class="input" @bind-Value="selected.Name" placeholder="@($"{Capitalized} name")" autocomplete="off" />
+                </div>
+
+                @if (saveError is not null)
+                {
+                    <div class="error" role="alert"><Icon Name="alert" /><span>@saveError</span></div>
+                }
+
+                <div class="panel-foot">
+                    @if (!IsNew)
+                    {
+                        <button type="button" class="btn btn-danger" disabled="@busy" @onclick="DeleteAsync"><Icon Name="trash" />Delete</button>
+                    }
+                    <button type="button" class="btn btn-ghost" @onclick="Close">Cancel</button>
+                    <button type="submit" class="btn btn-primary" disabled="@busy">@(busy ? "Saving..." : "Save")</button>
+                </div>
+            </EditForm>
+        }
+    </aside>
+</div>
+
+@code {
+    private static readonly int[] s_skeleton = [80, 65, 72, 50, 60];
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Singular { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Resource { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Eyebrow { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool Tiles { get; set; }
+
+    [Parameter]
+    public bool StartWithCreate { get; set; }
+
+    [Parameter]
+    public string? OpenId { get; set; }
+
+    private TItem[]? items;
+    private TItem? selected;
+    // shows the stored name in the panel title, so that typing does not move the buttons under the pointer
+    private string savedName = string.Empty;
+    private string search = string.Empty;
+    private string? loadError;
+    private string? saveError;
+    private bool busy;
+
+    private IReadOnlyList<TItem> Visible => ItemFilter.Apply(items ?? [], search);
+
+    private bool IsNew => selected is not null && string.IsNullOrEmpty(selected.Id);
+
+    private string Article => "aeiou".Contains(Singular[0]) ? "an" : "a";
+
+    private string Capitalized => $"{char.ToUpperInvariant(Singular[0])}{Singular[1..]}";
+
+    private string Subtitle => items is null ? "Loading..." : items.Length == 1 ? $"1 {Singular}" : $"{items.Length} {Title.ToLowerInvariant()}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shortcuts.Pressed += OnShortcutAsync;
+        await LoadAsync();
+        if (StartWithCreate)
+        {
+            ShowCreate();
+        }
+        else if (!string.IsNullOrEmpty(OpenId))
+        {
+            await SelectAsync(OpenId);
+        }
+    }
+
+    public void Dispose() => Shortcuts.Pressed -= OnShortcutAsync;
+
+    private bool IsSelected(TItem item) => selected?.Id == item.Id;
+
+    private async Task OnShortcutAsync(string key)
+    {
+        if (key == "n")
+        {
+            ShowCreate();
+        }
+        else if (key == "escape")
+        {
+            Close();
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadAsync()
+    {
+        Close();
+        loadError = null;
+        try
+        {
+            items = await Http.GetFromJsonAsync<TItem[]>(Resource);
+        }
+        catch (HttpRequestException)
+        {
+            items = null;
+            loadError = $"The {Title.ToLowerInvariant()} could not be loaded. The service is not reachable.";
+        }
+    }
+
+    private async Task SelectAsync(string id)
+    {
+        Close();
+        try
+        {
+            selected = await Http.GetFromJsonAsync<TItem>($"{Resource}/{id}");
+            savedName = selected?.Name ?? string.Empty;
+        }
+        catch (HttpRequestException)
+        {
+            loadError = $"The {Singular} could not be loaded.";
+        }
+    }
+
+    private void ShowCreate()
+    {
+        Close();
+        selected = new();
+        savedName = string.Empty;
+    }
+
+    private void Close()
+    {
+        selected = null;
+        saveError = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (selected is null)
+        {
+            return;
+        }
+
+        var item = selected;
+        var isNew = IsNew;
+        if (await SendAsync(() => isNew ? Http.PostAsJsonAsync(Resource, item) : Http.PutAsJsonAsync($"{Resource}/{item.Id}", item), "saved"))
+        {
+            Toasts.Show($"{Capitalized} saved");
+        }
+    }
+
+    // offers to undo the deletion by creating the item again, because the API has no soft delete
+    private async Task DeleteAsync()
+    {
+        if (selected is null)
+        {
+            return;
+        }
+
+        var item = selected;
+        if (await SendAsync(() => Http.DeleteAsync($"{Resource}/{item.Id}"), "deleted"))
+        {
+            Toasts.Show($"\"{item.Name}\" deleted", async () =>
+            {
+                using var response = await Http.PostAsJsonAsync(Resource, new TItem { Name = item.Name });
+                await LoadAsync();
+                StateHasChanged();
+            });
+        }
+    }
+
+    // keeps the panel open with an error, so that the input of the user is not lost
+    private async Task<bool> SendAsync(Func<Task<HttpResponseMessage>> send, string verb)
+    {
+        busy = true;
+        saveError = null;
+        try
+        {
+            using var response = await send();
+            if (response.IsSuccessStatusCode)
+            {
+                await LoadAsync();
+                return true;
+            }
+
+            saveError = $"The {Singular} was not {verb}: the service answered {(int)response.StatusCode}.";
+        }
+        catch (HttpRequestException)
+        {
+            saveError = $"The {Singular} was not {verb}: the service is not reachable.";
+        }
+        finally
+        {
+            busy = false;
+        }
+
+        return false;
+    }
+}

@@ -25,6 +25,18 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
 
         public Task<ItemListPage> OpenOpportunitiesAsync() => NavigateAsync("Opportunities", ItemListPage.Opportunities(Page));
 
+        public Task<UsersPage> OpenUsersAsync() => NavigateAsync("Users", new UsersPage(Page));
+
+        public ILocator UsersLink => Page.GetByRole(AriaRole.Navigation).GetByRole(AriaRole.Link, new() { Name = "Users" });
+
+        public async Task<SignInPage> SignOutAsync()
+        {
+            await Page.GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
+            var signIn = new SignInPage(Page);
+            await signIn.WaitForReadyAsync();
+            return signIn;
+        }
+
         /// <summary>
         /// Open the page by its URL, and reload it once if it does not become ready.
         /// Chromium cancels the downloads of the UI when the network of the machine changes, which creating a Docker network does, and waiting longer never helps.

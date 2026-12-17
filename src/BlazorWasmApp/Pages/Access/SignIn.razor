@@ -1,0 +1,58 @@
+@page "/signin"
+@layout AuthLayout
+@inject AccessStateProvider Access
+@inject NavigationManager Navigation
+@inject ToastService Toasts
+
+<PageTitle>Sign in</PageTitle>
+
+<form @onsubmit="SignInAsync" @onsubmit:preventDefault novalidate>
+    <h1 tabindex="-1">Sign in</h1>
+    <p class="sub">Access is by invitation only.</p>
+    @if (error is not null)
+    {
+        <div class="error" role="alert"><Icon Name="alert" /><span>@error</span></div>
+    }
+    <div class="field">
+        <label for="email">Email</label>
+        <input class="input" id="email" type="email" autocomplete="username" @bind="email" @bind:event="oninput" />
+    </div>
+    <PasswordInput Id="password" Label="Password" @bind-Value="password" />
+    <button type="submit" class="btn btn-primary" disabled="@busy">@(busy ? "Signing in..." : "Sign in")</button>
+    <p class="auth-foot">Password forgotten? An admin can create a reset link.</p>
+</form>
+
+@code {
+    private string email = string.Empty;
+    private string password = string.Empty;
+    private string? error;
+    private bool busy;
+
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    public string? ReturnUrl { get; set; }
+
+    private async Task SignInAsync()
+    {
+        busy = true;
+        try
+        {
+            error = await Access.SignInAsync(email, password);
+        }
+        catch (HttpRequestException)
+        {
+            error = "The service is not reachable.";
+        }
+        finally
+        {
+            busy = false;
+        }
+
+        if (error is null)
+        {
+            // keeps the redirection inside the web app, so that a crafted link cannot send the user to another site
+            var target = string.IsNullOrEmpty(ReturnUrl) || ReturnUrl.Contains(':') || ReturnUrl.StartsWith("//", StringComparison.Ordinal) ? "" : ReturnUrl;
+            Navigation.NavigateTo(target);
+            Toasts.Show($"Welcome back, {Access.CurrentUser?.Name.Split(' ')[0]}");
+        }
+    }
+}

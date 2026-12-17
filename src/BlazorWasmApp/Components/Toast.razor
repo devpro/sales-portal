@@ -1,0 +1,61 @@
+@implements IDisposable
+@inject ToastService Toasts
+
+<div class="toast @(Toasts.Text is null ? null : "show")" role="status" aria-live="polite">
+    <span>@Toasts.Text</span>
+    @if (Toasts.Undo is not null)
+    {
+        <button type="button" @onclick="UndoAsync">Undo</button>
+    }
+</div>
+
+@code {
+    private CancellationTokenSource? _timer;
+
+    protected override void OnInitialized() => Toasts.Changed += OnChanged;
+
+    public void Dispose()
+    {
+        Toasts.Changed -= OnChanged;
+        _timer?.Cancel();
+    }
+
+    private void OnChanged()
+    {
+        _timer?.Cancel();
+        if (Toasts.Text is not null)
+        {
+            _timer = new CancellationTokenSource();
+            _ = HideLaterAsync(Toasts.Version, _timer.Token);
+        }
+
+        InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HideLaterAsync(int version, CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(6), token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        if (Toasts.Version == version)
+        {
+            Toasts.Hide();
+        }
+    }
+
+    private async Task UndoAsync()
+    {
+        var undo = Toasts.Undo;
+        Toasts.Hide();
+        if (undo is not null)
+        {
+            await undo();
+        }
+    }
+}

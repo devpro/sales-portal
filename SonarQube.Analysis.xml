@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Analysis settings versioned with the code, passed to the scanner for .NET by the sonar-settings-file input of ci.yaml.
      certificateOption: accepts S4830, because skipping the certificate validation is an option for self-signed certificates, off by default.
-     menuContrast: accepts S7924, because the rule does not see the dark background of the sidebar, which another file sets.
      todoLink: accepts S1135, because the rule takes the name of a linked project, TodoApi, for a task. -->
 <SonarQubeAnalysisProperties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.sonarsource.com/msbuild/integration/2015/1">
-  <Property Name="sonar.issue.ignore.multicriteria">certificateOption,menuContrast,todoLink</Property>
+  <Property Name="sonar.issue.ignore.multicriteria">certificateOption,todoLink</Property>
   <Property Name="sonar.issue.ignore.multicriteria.certificateOption.ruleKey">csharpsquid:S4830</Property>
   <Property Name="sonar.issue.ignore.multicriteria.certificateOption.resourceKey">**/src/CrmAdapterWebApi/DependencyInjection/ServiceCollectionExtensions.cs</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.menuContrast.ruleKey">css:S7924</Property>
-  <Property Name="sonar.issue.ignore.multicriteria.menuContrast.resourceKey">**/src/BlazorWasmApp/Layout/NavMenu.razor.css</Property>
   <Property Name="sonar.issue.ignore.multicriteria.todoLink.ruleKey">csharpsquid:S1135</Property>
   <Property Name="sonar.issue.ignore.multicriteria.todoLink.resourceKey">**/src/CrmAdapterWebApi/Repositories/CrudRepositoryBase.cs</Property>
 </SonarQubeAnalysisProperties>

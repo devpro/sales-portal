@@ -23,16 +23,23 @@ services:
       - Logging__LogLevel__Default=Information
       - Logging__LogLevel__Microsoft.AspNetCore=Information
       - Logging__LogLevel__Devpro=Debug
+      - Access__InitialAdmin__Email=admin@localhost.test
+      - Access__InitialAdmin__Password=local-admin-password
       - AllowedOrigins__0=http://localhost:9001
       - Application__IsHttpsRedirectionEnabled=false
       - Application__IsOpenTelemetryEnabled=true
       - Application__IsSwaggerEnabled=true
+      - CrmDataWebApi__ApiKey=local-crm-data-api-key
       - CrmDataWebApi__Url=http://data:8080
+      - ConnectionStrings__MongoDbLocal=mongodb://mongodb:27017/?readPreference=primary&appname=SalesPortalCrmAdapterWebApi&directConnection=true&ssl=false
+      - MongoDb__ConnectionStringName=MongoDbLocal
+      - MongoDb__DatabaseName=crm_access_dev
       - OpenTelemetry__CollectorEndpoint=http://otelcollector:4317
     ports:
       - "9002:8080"
     depends_on:
       - data
+      - mongodb
     cap_add:
       - SYS_PTRACE
   data:
@@ -48,6 +55,7 @@ services:
       - AllowedOrigins__0=http://localhost:9002
       - AllowedOrigins__1=http://adapter:9002
       - Application__IsHttpsRedirectionEnabled=false
+      - Authentication__ApiKey=local-crm-data-api-key
       - Application__IsOpenTelemetryEnabled=true
       - Application__IsSwaggerEnabled=true
       - ConnectionStrings__MongoDbLocal=mongodb://mongodb:27017/?readPreference=primary&appname=SalesPortalCrmDataWebApi&directConnection=true&ssl=false

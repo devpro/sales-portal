@@ -27,21 +27,21 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Smoke
             TrackCleanup(() => Fixture.DeleteByNameAsync<T>(Resource, name));
             TrackCleanup(() => Fixture.DeleteByNameAsync<T>(Resource, updatedName));
 
-            var home = await new HomePage(Page).OpenAsync();
+            var home = await SignInAsAdminAsync();
             var list = await OpenListAsync(home);
 
             await list.CreateAsync(name);
-            await Assertions.Expect(list.Card(name)).ToBeVisibleAsync();
+            await Assertions.Expect(list.Item(name)).ToBeVisibleAsync();
 
             await list.SelectAsync(name);
             await list.SaveAsync(updatedName);
-            await Assertions.Expect(list.Card(updatedName)).ToBeVisibleAsync();
-            await Assertions.Expect(list.Card(name)).ToBeHiddenAsync();
+            await Assertions.Expect(list.Item(updatedName)).ToBeVisibleAsync();
+            await Assertions.Expect(list.Item(name)).ToBeHiddenAsync();
             Assert.Single(await Fixture.FindByNameAsync<T>(Resource, updatedName));
 
             await list.SelectAsync(updatedName);
             await list.DeleteAsync();
-            await Assertions.Expect(list.Card(updatedName)).ToBeHiddenAsync();
+            await Assertions.Expect(list.Item(updatedName)).ToBeHiddenAsync();
             Assert.Empty(await Fixture.FindByNameAsync<T>(Resource, updatedName));
             await list.ExpectNoErrorAsync();
         }
@@ -49,6 +49,7 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Smoke
         [Fact]
         public async Task OpenByUrl_ShowsTheList()
         {
+            await SignInAsAdminAsync();
             var list = await GetList().OpenAsync();
 
             await Assertions.Expect(list.NoSelection).ToBeVisibleAsync();

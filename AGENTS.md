@@ -10,7 +10,7 @@ It is .NET 10 / C#, shipped as three container images and installed with a Helm 
 Project                   | Role
 --------------------------|----------------------------------------------------------------------------
 `src/BlazorWasmApp`       | Blazor WebAssembly UI, served by nginx, which calls the CRM Adapter
-`src/CrmAdapterWebApi`    | REST API between the UI and the CRM, which calls the CRM Data API over HTTP
+`src/CrmAdapterWebApi`    | REST API between the UI and the CRM, which signs users in, stores them in MongoDB and calls the CRM Data API over HTTP
 `src/CrmDataWebApi`       | REST API storing the CRM data in MongoDB
 `src/SalesDomain`         | DTOs shared by the UI and both APIs
 `src/Common.*`            | Reusable ASP.NET Core, MongoDB and data model building blocks

@@ -1,0 +1,30 @@
+<div class="seg" role="group" aria-labelledby="@LabelledBy">
+    @foreach (var role in s_roles)
+    {
+        <button type="button" aria-pressed="@(Role == role ? "true" : "false")" disabled="@Disabled" @onclick="() => PickAsync(role)">@role</button>
+    }
+</div>
+
+@code {
+    private static readonly UserRole[] s_roles = [UserRole.User, UserRole.Admin];
+
+    [Parameter]
+    public UserRole Role { get; set; }
+
+    [Parameter]
+    public EventCallback<UserRole> RoleChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public string LabelledBy { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    private async Task PickAsync(UserRole role)
+    {
+        if (role != Role)
+        {
+            await RoleChanged.InvokeAsync(role);
+        }
+    }
+}

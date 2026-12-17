@@ -10,7 +10,7 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Smoke
         [Fact]
         public async Task Menu_OpensEveryPage()
         {
-            var home = await new HomePage(Page).OpenAsync();
+            var home = await SignInAsAdminAsync();
 
             var opportunities = await home.OpenOpportunitiesAsync();
             Assert.EndsWith("/opportunities", Page.Url);
@@ -18,7 +18,10 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Smoke
             var customers = await opportunities.OpenCustomersAsync();
             Assert.EndsWith("/customers", Page.Url);
 
-            await customers.OpenHomeAsync();
+            var users = await customers.OpenUsersAsync();
+            Assert.EndsWith("/users", Page.Url);
+
+            await users.OpenHomeAsync();
             Assert.Equal("/", new Uri(Page.Url).AbsolutePath);
         }
     }

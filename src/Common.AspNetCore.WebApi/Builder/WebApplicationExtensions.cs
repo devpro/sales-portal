@@ -18,10 +18,12 @@ namespace Devpro.Common.AspNetCore.WebApi.Builder
             app.UseDeveloperExceptionPage(app.Environment);
             app.UseSwagger(configuration);
             app.UseHttps(configuration);
-            app.UseAuthorization();
+            // runs CORS before the authentication, so that a preflight request needs no session
             app.UseCors(WebApiConfiguration.CorsPolicyName);
+            app.UseAuthentication();
+            app.UseAuthorization();
             app.MapControllers().RequireCors(WebApiConfiguration.CorsPolicyName);
-            app.MapHealthChecks(WebApiConfiguration.HealthCheckEndpoint);
+            app.MapHealthChecks(WebApiConfiguration.HealthCheckEndpoint).AllowAnonymous();
 
             return app;
         }

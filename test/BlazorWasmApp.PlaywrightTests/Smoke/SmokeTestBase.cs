@@ -1,4 +1,5 @@
 using Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Hosting;
+using Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages;
 using Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Support;
 using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit.v3;
@@ -60,6 +61,12 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Smoke
         }
 
         protected void TrackCleanup(Func<Task> cleanup) => _cleanups.Add(cleanup);
+
+        protected async Task<HomePage> SignInAsAdminAsync()
+        {
+            var signIn = await new SignInPage(Page).OpenAsync();
+            return await signIn.SignInAsync(Fixture.AdminEmail, Fixture.AdminPassword);
+        }
 
         private async Task CaptureDiagnosticsAsync()
         {

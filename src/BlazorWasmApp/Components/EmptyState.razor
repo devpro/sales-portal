@@ -1,0 +1,16 @@
+<div class="empty">
+    <div class="ring"><Icon Name="@IconName" /></div>
+    <strong>@Title</strong>
+    <span>@ChildContent</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string IconName { get; set; } = "plus";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,17 @@
+<span class="av @Class" style="--h:@Hue" aria-hidden="true">@Initials</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    private string Text => string.IsNullOrWhiteSpace(Name) ? "?" : Name;
+
+    private string Initials => string.Concat(Text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Where(w => char.IsLetterOrDigit(w[0])).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+
+    // derives a stable color from the name, so that an item keeps its color everywhere
+    private int Hue => Text.Aggregate(7, (h, c) => (h * 31 + c) % 360);
+}

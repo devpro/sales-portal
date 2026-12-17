@@ -29,6 +29,30 @@ namespace Devpro.SalesPortal.CrmDataWebApi.IntegrationTests.Resources
             response.Content.Headers.ContentType?.ToString().Should().Be("application/json; charset=utf-8");
         }
 
+        [Theory]
+        [InlineData(null)]
+        [InlineData("wrong-key")]
+        public async Task Get_WithoutTheRightApiKey_IsUnauthorized(string? apiKey)
+        {
+            var client = CreateClientWithoutApiKey();
+            if (apiKey is not null)
+            {
+                client.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
+            }
+
+            var response = await client.GetAsync(Url, CancellationToken);
+
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        }
+
+        [Fact]
+        public async Task Health_WithoutTheApiKey_IsAvailable()
+        {
+            var response = await CreateClientWithoutApiKey().GetAsync("/health", CancellationToken);
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
         [Fact]
         public async Task CreateReadUpdateDelete_KeepsEveryField()
         {
