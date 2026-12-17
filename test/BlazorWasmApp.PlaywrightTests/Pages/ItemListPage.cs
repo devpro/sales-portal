@@ -40,8 +40,7 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
 
         public async Task<ItemListPage> OpenAsync()
         {
-            await Page.GotoAsync(_route);
-            await WaitForReadyAsync();
+            await GotoAsync(_route);
             return this;
         }
 

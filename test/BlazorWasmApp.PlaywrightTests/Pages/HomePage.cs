@@ -8,8 +8,7 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
 
         public async Task<HomePage> OpenAsync()
         {
-            await Page.GotoAsync("/");
-            await WaitForReadyAsync();
+            await GotoAsync("/");
             return this;
         }
     }

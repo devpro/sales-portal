@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Devpro.Common.AspNetCore.Mvc
 {
+    [InvalidRequestExceptionFilter]
     public abstract partial class CrudControllerBase<T> : ControllerBase
         where T : class, IDto
     {

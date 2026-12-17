@@ -25,6 +25,24 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
 
         public Task<ItemListPage> OpenOpportunitiesAsync() => NavigateAsync("Opportunities", ItemListPage.Opportunities(Page));
 
+        /// <summary>
+        /// Open the page by its URL, and reload it once if it does not become ready.
+        /// Chromium cancels the downloads of the UI when the network of the machine changes, which creating a Docker network does, and waiting longer never helps.
+        /// </summary>
+        protected async Task GotoAsync(string route)
+        {
+            await Page.GotoAsync(route);
+            try
+            {
+                await WaitForReadyAsync();
+            }
+            catch (PlaywrightException)
+            {
+                await Page.ReloadAsync();
+                await WaitForReadyAsync();
+            }
+        }
+
         private async Task<TPage> NavigateAsync<TPage>(string linkName, TPage next)
             where TPage : PageBase
         {

@@ -84,6 +84,27 @@ namespace Devpro.SalesPortal.CrmDataWebApi.IntegrationTests.Resources
             created.Id.Should().MatchRegex("^[0-9a-f]{24}$").And.NotBe(new string('0', 24));
         }
 
+        [Theory]
+        [InlineData("GET")]
+        [InlineData("PUT")]
+        [InlineData("DELETE")]
+        public async Task EveryCall_WithAMalformedId_ReturnsBadRequest(string method)
+        {
+            // Arrange
+            var client = CreateClient();
+            using var request = new HttpRequestMessage(new HttpMethod(method), $"{Url}/not-an-object-id");
+            if (method == "PUT")
+            {
+                request.Content = JsonContent.Create(new T { Name = "Test" });
+            }
+
+            // Act
+            var response = await client.SendAsync(request, CancellationToken);
+
+            // Assert
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+
         [Fact]
         public async Task GetById_WithUnknownId_ReturnsNotFound()
         {

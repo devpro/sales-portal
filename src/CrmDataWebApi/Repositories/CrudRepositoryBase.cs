@@ -57,7 +57,7 @@ namespace Devpro.SalesPortal.CrmDataWebApi.Repositories
         {
             if (string.IsNullOrEmpty(id) || !ObjectId.TryParse(id, out var objectId))
             {
-                throw new ArgumentException($"{id} is not a valid object id.", nameof(id));
+                throw new InvalidRequestException($"{id} is not a valid object id.");
             }
 
             return objectId;

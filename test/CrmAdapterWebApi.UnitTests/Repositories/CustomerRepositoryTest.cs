@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using AwesomeAssertions;
+using Devpro.Common.AspNetCore.Mvc;
 using Devpro.SalesPortal.CrmAdapterWebApi.Repositories;
 using Devpro.SalesPortal.SalesDomain.Dtos;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -39,6 +40,31 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.UnitTests.Repositories
             foreach (var call in calls)
             {
                 await call.Should().ThrowAsync<Exception>().WithMessage("*not*success*");
+            }
+        }
+
+        [Fact]
+        public async Task FindOneAsync_WithANotFoundResponse_ReturnsNull()
+        {
+            var repository = CreateRepository(new StubHandler(HttpStatusCode.NotFound, null));
+
+            (await repository.FindOneAsync("42")).Should().BeNull();
+        }
+
+        [Fact]
+        public async Task EveryCall_WithABadRequestResponse_ThrowsInvalidRequest()
+        {
+            var repository = CreateRepository(new StubHandler(HttpStatusCode.BadRequest, null));
+            Func<Task>[] calls =
+            [
+                () => repository.FindOneAsync("abc"),
+                () => repository.UpdateAsync("abc", s_customer),
+                () => repository.DeleteAsync("abc")
+            ];
+
+            foreach (var call in calls)
+            {
+                await call.Should().ThrowAsync<InvalidRequestException>();
             }
         }
 
