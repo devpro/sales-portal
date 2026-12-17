@@ -16,15 +16,20 @@ namespace Devpro.SalesPortal.BlazorWasmApp.Configuration
         {
             var hostAddress = builder.HostEnvironment.BaseAddress;
 
-            var backendUri = FindBackendUri(hostAddress);
+            var backendUri = FindBackendUri(hostAddress, builder.Configuration["CrmAdapterWebApi:Url"]);
 
             Console.WriteLine(string.Format("Found backend URI {0}", backendUri));
 
             return backendUri;
         }
 
-        public static Uri FindBackendUri(string hostAddress)
+        public static Uri FindBackendUri(string hostAddress, string? configuredUrl = null)
         {
+            if (!string.IsNullOrEmpty(configuredUrl))
+            {
+                return new Uri(configuredUrl);
+            }
+
             var hostUri = new Uri(hostAddress);
 
             if (hostUri.Host == "localhost" && s_localBackendPorts.TryGetValue(hostUri.Port, out var backendPort))

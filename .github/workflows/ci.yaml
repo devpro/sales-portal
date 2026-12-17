@@ -38,9 +38,12 @@ jobs:
     name: Build
     uses: devpro/github-workflow-parts/.github/workflows/reusable-dotnet-quality.yml@cab5721c896a7929bb84381a391df161e70facc9
     with:
+      custom-commands: ./scripts/prepare_e2e.sh
       dotnet-test-args: --report-xunit-trx --coverage --coverage-output-format cobertura
+      extra-vars: |
+        E2E_ENABLED=true
       mongodb-enabled: true
-      sonar-enabled: ${{ vars.SONAR_ORG != '' }}
+      sonar-enabled: true
       sonar-host-url: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}
       sonar-organization: ${{ vars.SONAR_ORG }}
       sonar-project-key: ${{ vars.SONAR_PROJECT_KEY }}

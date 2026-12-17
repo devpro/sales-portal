@@ -52,6 +52,30 @@ Runs the image with `docker run -it --rm -p 9003:8080 -e ASPNETCORE_ENVIRONMENT=
 
 Open [localhost:9003/swagger](http://localhost:9003/swagger) in a browser.
 
+### Tests
+
+The integration and end-to-end tests need MongoDB on `localhost:27017`:
+
+```bash
+docker run --name mongodb -d -p 27017:27017 mongo:9.0
+dotnet test
+```
+
+The end-to-end tests drive a browser with Playwright, and skip unless they are enabled:
+
+```bash
+scripts/prepare_e2e.sh
+E2E_ENABLED=true dotnet test
+```
+
+Variable        | Default | Role
+----------------|---------|----------------------------------------
+`E2E_ENABLED`   | `false` | Main switch
+`E2E_HEADLESS`  | `true`  | `false` shows the browser
+`E2E_SLOWMO_MS` | `0`     | Delay before each action of the browser
+
+A failed test writes a screenshot and a trace to `test/BlazorWasmApp.PlaywrightTests/bin/Debug/net10.0/e2e-diagnostics`.
+
 ### Debug
 
 Use Chrome to be able to debug the Blazor WebAssembly application (breakpoints are not hit in Firefox).

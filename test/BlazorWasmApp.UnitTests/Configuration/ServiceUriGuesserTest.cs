@@ -17,5 +17,13 @@ namespace Devpro.SalesPortal.BlazorWasmApp.UnitTests.Configuration
         {
             ServiceUriGuesser.FindBackendUri(hostAddress).Should().Be(new Uri(expected));
         }
+
+        [Theory]
+        [InlineData("https://crm.my.domain/", "https://crm.my.domain/")]
+        [InlineData("", "https://crm-adapter.my.domain/")]
+        public void FindBackendUri_UsesTheConfiguredUrlFirst(string configuredUrl, string expected)
+        {
+            ServiceUriGuesser.FindBackendUri("https://sales-portal.my.domain/", configuredUrl).Should().Be(new Uri(expected));
+        }
     }
 }

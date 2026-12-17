@@ -16,6 +16,7 @@ Project                   | Role
 `src/Common.*`            | Reusable ASP.NET Core, MongoDB and data model building blocks
 `test/*.IntegrationTests` | Tests of the CRM Data API against a real MongoDB
 `test/*.UnitTests`        | Tests of the UI and of the CRM Adapter, which need no service
+`test/*.PlaywrightTests`  | End-to-end tests: a browser drives the UI and both APIs, against a real MongoDB
 
 ## Working rules
 
@@ -86,6 +87,9 @@ Applies to Markdown, code comments, commit messages, command output, input descr
 - No package with a license issue: Mapperly maps, never AutoMapper; AwesomeAssertions asserts, never FluentAssertions.
 - Tests use xunit v3 on the Microsoft Testing Platform (`global.json`), so a single test runs with `dotnet test --filter-method "*CustomerResourceTest*"`.
 - The integration tests write to the `crm_data_integrationtests` database only, and each test removes what it creates.
+- The end-to-end tests skip unless `E2E_ENABLED=true`, and write to the `crm_data_e2e` database only.
+  A page object in `Pages/` holds the locators and the actions of a page, by role and label first, and a test in `Smoke/` holds no locator.
+  A test registers its cleanup with `TrackCleanup` before it creates an item.
 - A log line is a `[LoggerMessage]` method.
 - An accepted Sonar finding is an exclusion in `SonarQube.Analysis.xml`, with its reason.
 - C# style is enforced by `.editorconfig`.
@@ -98,6 +102,7 @@ Applies to Markdown, code comments, commit messages, command output, input descr
 ```bash
 dotnet build
 dotnet test   # requires MongoDB on localhost:27017
+E2E_ENABLED=true dotnet test   # every suite, after scripts/prepare_e2e.sh installed the browser
 
 dotnet run --project src/CrmDataWebApi      # http://localhost:5157
 dotnet run --project src/CrmAdapterWebApi   # http://localhost:5261
