@@ -37,7 +37,7 @@
         {
             <div class="card" style="padding: 18px"><p class="placeholder">Loading...</p></div>
         }
-        else if (Visible.Count == 0)
+        else if (VisibleUsers().Count == 0)
         {
             <div class="card"><EmptyState Title="No match" IconName="search">Nothing is named like "@search.Trim()".</EmptyState></div>
         }
@@ -49,7 +49,7 @@
                         <tr><th scope="col">User</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col" class="id col">Last sign-in</th></tr>
                     </thead>
                     <tbody>
-                        @foreach (var user in Visible)
+                        @foreach (var user in VisibleUsers())
                         {
                             <tr class="@(selectedId == user.Id ? "sel" : null)">
                                 <td>
@@ -186,15 +186,12 @@
 
     private UserDto? Selected => users?.Find(x => x.Id == selectedId);
 
-    private List<UserDto> Visible
+    private List<UserDto> VisibleUsers()
     {
-        get
-        {
-            var term = search.Trim();
-            return (users ?? []).Where(x => term.Length == 0
+        var term = search.Trim();
+        return (users ?? []).Where(x => term.Length == 0
                 || x.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
                 || x.Email.Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
-        }
     }
 
     private string Subtitle
@@ -206,8 +203,14 @@
                 return "Loading...";
             }
 
+            var total = users.Count == 1 ? "1 user" : $"{users.Count} users";
             var pending = users.Count(x => x.Status == UserStatus.Invited);
-            return $"{users.Count} user{(users.Count == 1 ? "" : "s")}{(pending > 0 ? $", {pending} invitation{(pending == 1 ? "" : "s")} pending" : "")}";
+            if (pending == 0)
+            {
+                return total;
+            }
+
+            return pending == 1 ? $"{total}, 1 invitation pending" : $"{total}, {pending} invitations pending";
         }
     }
 

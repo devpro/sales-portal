@@ -32,7 +32,8 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
         {
             await base.WaitForReadyAsync();
             await Assertions.Expect(Page.GetByRole(AriaRole.Heading, new() { Name = Title, Exact = true })).ToBeVisibleAsync();
-            await Assertions.Expect(Page.GetByText("Loading...")).ToBeHiddenAsync();
+            // counts the matches, because a loading page shows the text twice, in its subtitle and in its list, which a strict locator refuses
+            await Assertions.Expect(Page.GetByText("Loading...")).ToHaveCountAsync(0);
         }
 
         public async Task<ItemListPage> OpenAsync()

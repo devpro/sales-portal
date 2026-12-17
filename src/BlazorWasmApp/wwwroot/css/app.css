@@ -143,9 +143,9 @@ a.btn, a.stat, a.linkish { text-decoration: none; }
 .skel { height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2), var(--hover), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.1s infinite linear; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
-.toast { position: fixed; left: 50%; bottom: 24px; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 16px; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 500; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .2s; }
+.toast { position: fixed; left: 50%; bottom: 24px; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 16px; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 500; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: transform .2s, opacity .2s; }
 .toast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-.toast button { height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(11, 12, 15, .1); color: #8a5a10; font-weight: 700; cursor: pointer; }
+.toast button { height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: #d8d5cf; color: #5c3806; font-weight: 700; cursor: pointer; }
 
 
 /* access */

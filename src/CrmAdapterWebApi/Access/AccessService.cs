@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Devpro.SalesPortal.SalesDomain.Access;
 using Microsoft.AspNetCore.Identity;
+using MongoDB.Bson;
 
 namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
 {
@@ -80,7 +81,7 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
             user.LockedUntil = null;
             user.LastSignInAt = Now;
             await _repository.ReplaceAsync(user);
-            LogSignedIn(user.Id.ToString());
+            LogSignedIn(user.Id);
             return user;
         }
 
@@ -100,7 +101,7 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
             var user = new User { Email = normalizedEmail, Role = role, InvitedBy = invitedBy, CreatedAt = Now, SecurityStamp = NewStamp() };
             var token = SetLink(user, AccessLinkKind.Invitation);
             await _repository.InsertAsync(user);
-            LogLinkCreated(user.Id.ToString(), AccessLinkKind.Invitation);
+            LogLinkCreated(user.Id, AccessLinkKind.Invitation);
             return (user, ToLinkDto(user, token));
         }
 
@@ -115,7 +116,7 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
             var kind = user.PasswordHash is null ? AccessLinkKind.Invitation : AccessLinkKind.Reset;
             var token = SetLink(user, kind);
             await _repository.ReplaceAsync(user);
-            LogLinkCreated(userId, kind);
+            LogLinkCreated(user.Id, kind);
             return ToLinkDto(user, token);
         }
 
@@ -151,7 +152,7 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
             user.SecurityStamp = NewStamp();
             user.LastSignInAt = Now;
             await _repository.ReplaceAsync(user);
-            LogInvitationAccepted(user.Id.ToString());
+            LogInvitationAccepted(user.Id);
             return user;
         }
 
@@ -170,7 +171,7 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
             user.FailedSignIns = 0;
             user.LockedUntil = null;
             await _repository.ReplaceAsync(user);
-            LogPasswordReset(user.Id.ToString());
+            LogPasswordReset(user.Id);
         }
 
         public async Task ChangeRoleAsync(string actorId, string userId, UserRole role)
@@ -236,7 +237,7 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
             var user = new User { Email = normalizedEmail, Name = "Admin", Role = UserRole.Admin, CreatedAt = Now, SecurityStamp = NewStamp() };
             user.PasswordHash = _passwordHasher.HashPassword(user, password);
             await _repository.InsertAsync(user);
-            LogInitialAdminCreated(user.Id.ToString());
+            LogInitialAdminCreated(user.Id);
             return true;
         }
 
@@ -272,7 +273,7 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
             {
                 user.FailedSignIns = 0;
                 user.LockedUntil = Now.Add(s_lockoutDuration);
-                LogLockedOut(user.Id.ToString(), user.LockedUntil.Value);
+                LogLockedOut(user.Id, user.LockedUntil.Value);
             }
             else
             {
@@ -302,19 +303,19 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
         private partial void LogSignInRefused();
 
         [LoggerMessage(Level = LogLevel.Warning, Message = "User {UserId} locked out until {LockedUntil} after repeated sign-in failures")]
-        private partial void LogLockedOut(string userId, DateTimeOffset lockedUntil);
+        private partial void LogLockedOut(ObjectId userId, DateTimeOffset lockedUntil);
 
         [LoggerMessage(Level = LogLevel.Information, Message = "User {UserId} signed in")]
-        private partial void LogSignedIn(string userId);
+        private partial void LogSignedIn(ObjectId userId);
 
         [LoggerMessage(Level = LogLevel.Information, Message = "Link {Kind} created for user {UserId}")]
-        private partial void LogLinkCreated(string userId, AccessLinkKind kind);
+        private partial void LogLinkCreated(ObjectId userId, AccessLinkKind kind);
 
         [LoggerMessage(Level = LogLevel.Information, Message = "User {UserId} accepted the invitation")]
-        private partial void LogInvitationAccepted(string userId);
+        private partial void LogInvitationAccepted(ObjectId userId);
 
         [LoggerMessage(Level = LogLevel.Information, Message = "User {UserId} reset the password")]
-        private partial void LogPasswordReset(string userId);
+        private partial void LogPasswordReset(ObjectId userId);
 
         [LoggerMessage(Level = LogLevel.Information, Message = "Role of user {UserId} changed to {Role}")]
         private partial void LogRoleChanged(string userId, UserRole role);
@@ -326,6 +327,6 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
         private partial void LogInvitationRevoked(string userId);
 
         [LoggerMessage(Level = LogLevel.Warning, Message = "Initial admin {UserId} created from the configuration")]
-        private partial void LogInitialAdminCreated(string userId);
+        private partial void LogInitialAdminCreated(ObjectId userId);
     }
 }

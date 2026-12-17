@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
 {
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
     public sealed class AccessExceptionFilterAttribute : ExceptionFilterAttribute
     {
         public override void OnException(ExceptionContext context)

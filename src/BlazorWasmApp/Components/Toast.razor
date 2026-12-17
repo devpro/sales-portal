@@ -17,12 +17,19 @@
     public void Dispose()
     {
         Toasts.Changed -= OnChanged;
+        StopTimer();
+    }
+
+    private void StopTimer()
+    {
         _timer?.Cancel();
+        _timer?.Dispose();
+        _timer = null;
     }
 
     private void OnChanged()
     {
-        _timer?.Cancel();
+        StopTimer();
         if (Toasts.Text is not null)
         {
             _timer = new CancellationTokenSource();

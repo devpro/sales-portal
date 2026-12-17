@@ -9,7 +9,9 @@
 
     private string Text => string.IsNullOrWhiteSpace(Name) ? "?" : Name;
 
-    private string Initials => string.Concat(Text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+    private string Initials => Letters.Length == 0 ? "?" : Letters;
+
+    private string Letters => string.Concat(Text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         .Where(w => char.IsLetterOrDigit(w[0])).Take(2).Select(w => char.ToUpperInvariant(w[0])));
 
     // derives a stable color from the name, so that an item keeps its color everywhere

@@ -65,7 +65,12 @@
         get
         {
             var hour = DateTime.Now.Hour;
-            return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+            if (hour < 12)
+            {
+                return "Good morning";
+            }
+
+            return hour < 18 ? "Good afternoon" : "Good evening";
         }
     }
 

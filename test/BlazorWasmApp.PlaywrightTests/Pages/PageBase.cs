@@ -29,6 +29,21 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
 
         public ILocator UsersLink => Page.GetByRole(AriaRole.Navigation).GetByRole(AriaRole.Link, new() { Name = "Users" });
 
+        /// <summary>
+        /// Holds back the answer of each list call, as a slow network does, so that a test sees the pages while they load.
+        /// </summary>
+        public Task SlowDownListsAsync(TimeSpan delay) => Page.RouteAsync(
+            url => new Uri(url).AbsolutePath is "/customers" or "/opportunities" or "/users",
+            async route =>
+            {
+                if (route.Request.ResourceType == "fetch")
+                {
+                    await Task.Delay(delay);
+                }
+
+                await route.ContinueAsync();
+            });
+
         public async Task<SignInPage> SignOutAsync()
         {
             await Page.GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();

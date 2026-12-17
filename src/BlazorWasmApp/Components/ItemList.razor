@@ -38,7 +38,7 @@
             {
                 <div class="card" style="padding: 18px; display: grid; gap: 18px">
                     <p class="sr-only">Loading...</p>
-                    @foreach (var width in s_skeleton)
+                    @foreach (var width in skeleton)
                     {
                         <div class="skel" style="width: @(width)%"></div>
                     }
@@ -129,7 +129,7 @@
 </div>
 
 @code {
-    private static readonly int[] s_skeleton = [80, 65, 72, 50, 60];
+    private readonly int[] skeleton = [80, 65, 72, 50, 60];
 
     [Parameter, EditorRequired]
     public string Title { get; set; } = string.Empty;
@@ -169,7 +169,18 @@
 
     private string Capitalized => $"{char.ToUpperInvariant(Singular[0])}{Singular[1..]}";
 
-    private string Subtitle => items is null ? "Loading..." : items.Length == 1 ? $"1 {Singular}" : $"{items.Length} {Title.ToLowerInvariant()}";
+    private string Subtitle
+    {
+        get
+        {
+            if (items is null)
+            {
+                return "Loading...";
+            }
+
+            return items.Length == 1 ? $"1 {Singular}" : $"{items.Length} {Title.ToLowerInvariant()}";
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {

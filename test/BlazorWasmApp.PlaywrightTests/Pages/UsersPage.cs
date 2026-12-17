@@ -1,9 +1,13 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
 {
-    public sealed class UsersPage(IPage page) : PageBase(page)
+    public sealed partial class UsersPage(IPage page) : PageBase(page)
     {
+        [GeneratedRegex("/(invite|reset)/")]
+        private static partial Regex LinkPattern();
+
         protected override string Title => "Users";
 
         public ILocator User(string email) => Page.GetByRole(AriaRole.Button, new() { Name = email, Exact = true });
@@ -11,7 +15,8 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
         public override async Task WaitForReadyAsync()
         {
             await base.WaitForReadyAsync();
-            await Assertions.Expect(Page.GetByText("Loading...")).ToBeHiddenAsync();
+            // counts the matches, because a loading page shows the text twice, in its subtitle and in its list, which a strict locator refuses
+            await Assertions.Expect(Page.GetByText("Loading...")).ToHaveCountAsync(0);
         }
 
         public async Task<string> InviteAsync(string email)
@@ -32,7 +37,7 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Pages
         private async Task<string> ReadLinkAsync()
         {
             var link = Page.GetByLabel("Link", new() { Exact = true });
-            await Assertions.Expect(link).ToHaveValueAsync(new System.Text.RegularExpressions.Regex("/(invite|reset)/"));
+            await Assertions.Expect(link).ToHaveValueAsync(LinkPattern());
             return await link.InputValueAsync();
         }
     }

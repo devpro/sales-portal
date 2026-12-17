@@ -304,12 +304,5 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.UnitTests.Access
             var (user, link) = await _service.InviteAsync(email, role, "Alex");
             return await _service.AcceptInvitationAsync(link.Token, "Sam Rivera", Password);
         }
-
-        private sealed class FixedTimeProvider : TimeProvider
-        {
-            public DateTimeOffset Now { get; set; } = new(2026, 12, 17, 9, 0, 0, TimeSpan.Zero);
-
-            public override DateTimeOffset GetUtcNow() => Now;
-        }
     }
 }

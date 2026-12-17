@@ -2,13 +2,13 @@
 window.salesPortal = {
   listenToShortcuts: function (dotnet) {
     document.addEventListener("keydown", function (event) {
-      var typing = event.target.matches("input, textarea, select");
+      const typing = event.target.matches("input, textarea, select");
       if (event.metaKey || event.ctrlKey || event.altKey || (typing && event.key !== "Escape")) {
         return;
       }
 
       if (event.key === "/") {
-        var search = document.getElementById("search");
+        const search = document.getElementById("search");
         if (search) {
           event.preventDefault();
           search.focus();

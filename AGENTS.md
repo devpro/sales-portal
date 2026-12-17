@@ -86,6 +86,7 @@ Applies to Markdown, code comments, commit messages, command output, input descr
 - A Dockerfile copies `Directory.*.props` before `dotnet restore`, which fails without the central versions.
 - No package with a license issue: Mapperly maps, never AutoMapper; AwesomeAssertions asserts, never FluentAssertions.
 - Tests use xunit v3 on the Microsoft Testing Platform (`global.json`), so a single test runs with `dotnet test --filter-method "*CustomerResourceTest*"`.
+- A component of the web app is tested with bUnit, against the fake API of `test/BlazorWasmApp.UnitTests/Testing`.
 - The integration tests write to the `crm_data_integrationtests` database only, and each test removes what it creates.
 - The end-to-end tests skip unless `E2E_ENABLED=true`, and write to the `crm_data_e2e` database only.
   A page object in `Pages/` holds the locators and the actions of a page, by role and label first, and a test in `Smoke/` holds no locator.

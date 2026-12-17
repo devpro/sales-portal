@@ -38,10 +38,23 @@ namespace Devpro.SalesPortal.CrmAdapterWebApi.Access
         public DateTimeOffset? LockedUntil { get; set; }
 
         [BsonIgnore]
-        public UserStatus Status => IsDisabled ? UserStatus.Disabled
-            : PasswordHash is null ? UserStatus.Invited
-            : Link?.Kind == AccessLinkKind.Reset ? UserStatus.ResetPending
-            : UserStatus.Active;
+        public UserStatus Status
+        {
+            get
+            {
+                if (IsDisabled)
+                {
+                    return UserStatus.Disabled;
+                }
+
+                if (PasswordHash is null)
+                {
+                    return UserStatus.Invited;
+                }
+
+                return Link?.Kind == AccessLinkKind.Reset ? UserStatus.ResetPending : UserStatus.Active;
+            }
+        }
 
         public User Clone() => (User)MemberwiseClone();
     }
