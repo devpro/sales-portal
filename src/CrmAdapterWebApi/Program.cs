@@ -11,7 +11,4 @@ var app = builder.Build();
 app.AddDefaultMiddlewares(configuration);
 
 // runs the application
-app.Run();
-
-// adds explicit class definition for integration test project
-public partial class Program { }
+await app.RunAsync();

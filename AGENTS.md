@@ -82,6 +82,10 @@ Applies to Markdown, code comments, commit messages, command output, input descr
 
 - NuGet versions are managed centrally in `Directory.Packages.props`: `PackageReference` entries in csproj files have no `Version` attribute.
 - A Dockerfile copies `Directory.*.props` before `dotnet restore`, which fails without the central versions.
+- No package with a license issue: Mapperly maps, never AutoMapper; AwesomeAssertions asserts, never FluentAssertions.
+- Tests use xunit v3 on the Microsoft Testing Platform (`global.json`), so a single test runs with `dotnet test --filter-method "*CustomerResourceTest*"`.
+- The integration tests write to the `crm_data_integrationtests` database only, and each test removes what it creates.
+- A log line is a `[LoggerMessage]` method.
 - C# style is enforced by `.editorconfig`.
 - Markdown and YAML are linted in CI (`.markdownlint-cli2.yaml`, `.yamllint.yaml`).
 - The GitHub workflows pin `devpro/github-workflow-parts` to one commit of its `main` branch, the same in every job.

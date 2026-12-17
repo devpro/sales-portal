@@ -38,7 +38,7 @@ jobs:
     name: Build
     uses: devpro/github-workflow-parts/.github/workflows/reusable-dotnet-quality.yml@cab5721c896a7929bb84381a391df161e70facc9
     with:
-      dotnet-test-args: --logger trx --collect "XPlat Code Coverage"
+      dotnet-test-args: --report-xunit-trx --coverage --coverage-output-format cobertura
       mongodb-enabled: true
       sonar-enabled: ${{ vars.SONAR_ORG != '' }}
       sonar-host-url: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}

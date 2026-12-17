@@ -1,25 +1,11 @@
-using FluentAssertions;
+using Devpro.SalesPortal.SalesDomain.Dtos;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Devpro.SalesPortal.CrmDataWebApi.IntegrationTests.Resources
 {
     [Trait("Category", "IntegrationTests")]
-    public class CustomerResourceTest(WebApplicationFactory<Program> factory) : IntegrationTestBase(factory)
+    public class CustomerResourceTest(WebApplicationFactory<Program> factory) : CrudResourceTestBase<CustomerDto>(factory)
     {
-        [Theory]
-        [InlineData("/customers")]
-        public async Task Get_CustomersReturnSuccessAndCorrectContentType(string url)
-        {
-            // Arrange
-            var client = CreateClient();
-
-            // Act
-            var response = await client.GetAsync(url);
-
-            // Assert
-            response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
-            response.Content.Headers.ContentType.Should().NotBeNull();
-            response.Content.Headers.ContentType?.ToString().Should().Be("application/json; charset=utf-8");
-        }
+        protected override string Url => "/customers";
     }
 }

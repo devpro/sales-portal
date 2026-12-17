@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Devpro.SalesPortal.CrmDataWebApi.IntegrationTests
@@ -7,11 +8,14 @@ namespace Devpro.SalesPortal.CrmDataWebApi.IntegrationTests
     /// </summary>
     public abstract class IntegrationTestBase : IClassFixture<WebApplicationFactory<Program>>
     {
+        // keeps the writes of the tests out of the development database, which the application settings name
+        private const string DatabaseName = "crm_data_integrationtests";
+
         private readonly WebApplicationFactory<Program> _factory;
 
         protected IntegrationTestBase(WebApplicationFactory<Program> factory)
         {
-            _factory = factory;
+            _factory = factory.WithWebHostBuilder(builder => builder.UseSetting("MongoDb:DatabaseName", DatabaseName));
         }
 
         protected HttpClient CreateClient()

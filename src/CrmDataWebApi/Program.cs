@@ -8,7 +8,4 @@ builder.Services.AddDefaultServices(configuration, builder.Logging);
 var app = builder.Build();
 app.AddDefaultMiddlewares(configuration);
 
-app.Run();
-
-// adds explicit class definition for integration test project
-public partial class Program { }
+await app.RunAsync();

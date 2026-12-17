@@ -16,8 +16,8 @@ workflow:
 test-dotnet:
   stage: test
   variables:
-    DOTNET_TEST_RESULT_XMLFILES: ./**/*test-result.xml
-    DOTNET_TEST_COVERAGE_XMLFILES: ./test/*/TestResults/*/coverage.cobertura.xml
+    DOTNET_TEST_RESULT_XMLFILES: ./artifacts/test-result.xml
+    DOTNET_TEST_COVERAGE_XMLFILES: ./artifacts/coverage.cobertura.xml
     DOTNET_TEST_REPORT_FOLDER: report
     ConnectionStrings__MongoDbLocal: "mongodb://mongodb:27017/?readPreference=primary&appname=SalesPortalCrmDataWebApi&directConnection=true&ssl=false"
   before_script:
@@ -28,8 +28,9 @@ test-dotnet:
     - dotnet build --no-restore --configuration Debug
     - >-
       dotnet test --no-build --configuration Debug
-      --logger:"junit;LogFilePath=..\..\artifacts\{assembly}-test-result.xml;MethodFormat=Class;FailureBodyFormat=Verbose"
-      --collect:"XPlat Code Coverage"
+      --results-directory artifacts
+      --report-xunit-junit --report-xunit-junit-filename test-result.xml
+      --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml
     - reportgenerator "-reports:$DOTNET_TEST_COVERAGE_XMLFILES" -targetdir:$DOTNET_TEST_REPORT_FOLDER "-reporttypes:Cobertura;Html;TextSummary"
     - cat $DOTNET_TEST_REPORT_FOLDER/Summary.txt
   artifacts:

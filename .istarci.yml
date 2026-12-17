@@ -8,10 +8,14 @@ runner:
   # The scan job builds images and scans them through the host Docker daemon.
   docker: ["image-scan*"]
   # The analysis runs against the SonarQube IstarCI starts on this machine, with a token made there.
-  sonarqube: true
+  sonarqube:
+    gate: true
+    profile: Sonar way comprehensive
+    projects:
+      - sales-portal
 
 workflow:
-  # A workflow uses only the actions of a trusted owner, so any other one fails the run.
+  # fails the run when a workflow uses an action of an owner that is not trusted
   onDisallowedAction: fail
   allowedActions:
     - actions/*
