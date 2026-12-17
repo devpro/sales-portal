@@ -1,5 +1,6 @@
 FROM registry.suse.com/bci/dotnet-sdk:10.0 AS build
 WORKDIR /src
+COPY ./Directory.*.props .
 COPY ["src/", "./"]
 RUN dotnet restore BlazorWasmApp/BlazorWasmApp.csproj
 COPY . .

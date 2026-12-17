@@ -4,7 +4,7 @@ stages:
   - test
 
 services:
-  - name: mongo:8.0
+  - name: mongo:9.0
     alias: mongodb
 
 workflow:
@@ -26,7 +26,10 @@ test-dotnet:
   script:
     - dotnet restore
     - dotnet build --no-restore --configuration Debug
-    - dotnet test --no-build --configuration Debug --logger:"junit;LogFilePath=..\..\artifacts\{assembly}-test-result.xml;MethodFormat=Class;FailureBodyFormat=Verbose" --collect:"XPlat Code Coverage"
+    - >-
+      dotnet test --no-build --configuration Debug
+      --logger:"junit;LogFilePath=..\..\artifacts\{assembly}-test-result.xml;MethodFormat=Class;FailureBodyFormat=Verbose"
+      --collect:"XPlat Code Coverage"
     - reportgenerator "-reports:$DOTNET_TEST_COVERAGE_XMLFILES" -targetdir:$DOTNET_TEST_REPORT_FOLDER "-reporttypes:Cobertura;Html;TextSummary"
     - cat $DOTNET_TEST_REPORT_FOLDER/Summary.txt
   artifacts:

@@ -11,6 +11,13 @@ runner:
   sonarqube: true
 
 workflow:
+  # A workflow uses only the actions of a trusted owner, so any other one fails the run.
+  onDisallowedAction: fail
+  allowedActions:
+    - actions/*
+    - github/*
+    - docker/*
+    - devpro/github-workflow-parts/*
   # The repository carries a GitLab pipeline too, and the GitHub one is what a local run exercises.
   provider: github
   # The pipeline runs on a push to main only, so a local run on a feature branch names it instead of evaluating its triggers.

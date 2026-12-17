@@ -28,16 +28,15 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   markup-lint:
     name: Markup
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-markup-lint.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-markup-lint.yml@cab5721c896a7929bb84381a391df161e70facc9
 
   build:
     name: Build
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-dotnet-quality.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-dotnet-quality.yml@cab5721c896a7929bb84381a391df161e70facc9
     with:
       dotnet-test-args: --logger trx --collect "XPlat Code Coverage"
       mongodb-enabled: true
@@ -46,9 +45,11 @@ jobs:
       sonar-organization: ${{ vars.SONAR_ORG }}
       sonar-project-key: ${{ vars.SONAR_PROJECT_KEY }}
       sonar-project-name: Sales Portal
-      workflow-parts-version: 3383097f9def1240f0da277934cd3b8af5e88a9b
     secrets:
       sonar-token: ${{ secrets.SONAR_TOKEN }}
+    permissions:
+      contents: read
+      pull-requests: write
 
   image-scan:
     name: "Image ${{ matrix.name }}"
@@ -64,10 +65,9 @@ jobs:
           - name: CRM Data Web API
             image-name: salesportal-crmdatawebapi
             image-definition: src/CrmDataWebApi/Dockerfile
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-container-scan.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-container-scan.yml@cab5721c896a7929bb84381a391df161e70facc9
     with:
       image-definition: ${{ matrix.image-definition }}
       image-name: ${{ matrix.image-name }}
       image-path: docker.io/${{ vars.DOCKERHUB_NAMESPACE }}
       image-tag: "1.1.${{ github.run_id }}"
-      workflow-parts-version: 3383097f9def1240f0da277934cd3b8af5e88a9b

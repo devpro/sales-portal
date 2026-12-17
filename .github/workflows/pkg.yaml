@@ -38,7 +38,7 @@ jobs:
           - name: CRM Data Web API
             image-name: salesportal-crmdatawebapi
             image-definition: src/CrmDataWebApi/Dockerfile
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-container-publication.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-container-publication.yml@cab5721c896a7929bb84381a391df161e70facc9
     with:
       create-latest: ${{ github.ref_name == 'main' }}
       image-definition: ${{ matrix.image-definition }}
@@ -46,7 +46,6 @@ jobs:
       image-path: docker.io/${{ vars.DOCKERHUB_NAMESPACE }}
       image-platform: linux/amd64
       image-tag: "1.1.${{ github.run_id }}"
-      workflow-parts-version: 3383097f9def1240f0da277934cd3b8af5e88a9b
     secrets:
       container-registry-password: ${{ secrets.DOCKERHUB_TOKEN }}
       container-registry-username: ${{ secrets.DOCKERHUB_USERNAME }}

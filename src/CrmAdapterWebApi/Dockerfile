@@ -1,6 +1,12 @@
 FROM registry.suse.com/bci/dotnet-aspnet:10.0 AS base
-# The latest base image lags SUSE-SU-2026:5068-1 (curl) and SUSE-SU-2026:4945-1 (brotli): remove this update once a rebuilt base image scans clean.
-RUN zypper -n up curl libcurl4 libbrotlicommon1 libbrotlidec1 && zypper -n clean --all
+# installs the .NET 10.0.16 security fixes, because the base image still ships 10.0.15: to remove once a rebuilt base image scans clean
+RUN zypper -n install \
+    "aspnetcore-runtime-10.0>=10.0.16" \
+    "dotnet-runtime-10.0>=10.0.16" \
+    "dotnet-hostfxr-10.0>=10.0.16" \
+    "dotnet-runtime-deps-10.0>=10.0.16" \
+    "dotnet-host<11" \
+    && zypper -n clean --all
 USER app
 WORKDIR /app
 EXPOSE 8080
@@ -9,6 +15,7 @@ EXPOSE 8081
 FROM registry.suse.com/bci/dotnet-sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
+COPY ./Directory.*.props .
 COPY ["src/", "./"]
 RUN dotnet restore "CrmAdapterWebApi/CrmAdapterWebApi.csproj"
 COPY . .
