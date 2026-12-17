@@ -13,8 +13,13 @@ namespace Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests.Smoke
             var home = await new HomePage(Page).OpenAsync();
 
             var opportunities = await home.OpenOpportunitiesAsync();
+            Assert.EndsWith("/opportunities", Page.Url);
+
             var customers = await opportunities.OpenCustomersAsync();
+            Assert.EndsWith("/customers", Page.Url);
+
             await customers.OpenHomeAsync();
+            Assert.Equal("/", new Uri(Page.Url).AbsolutePath);
         }
     }
 }
