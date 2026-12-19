@@ -1,4 +1,4 @@
-﻿using Devpro.Common.AspNetCore.WebApi.Configuration;
+using Devpro.Common.AspNetCore.WebApi.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -17,6 +17,7 @@ namespace Devpro.Common.AspNetCore.WebApi.DependencyInjection
         public static IServiceCollection AddDefaultServices(this IServiceCollection services, WebApiConfiguration configuration, ILoggingBuilder loggingBuilder)
         {
             services.AddCors(WebApiConfiguration.CorsPolicyName, configuration.CorsAllowedOrigin);
+            services.AddAuthentication();
             services.AddControllers();
             services.AddEndpointsApiExplorer();
             services.AddSwagger(configuration);

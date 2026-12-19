@@ -1,4 +1,6 @@
-﻿namespace Devpro.SalesPortal.CrmAdapterWebApi.Repositories
+using System.Net;
+
+namespace Devpro.SalesPortal.CrmAdapterWebApi.Repositories
 {
     /// <summary>
     /// References:
@@ -23,10 +25,13 @@
         public async Task<T?> FindOneAsync(string id)
         {
             var response = await Client.GetAsync($"/{ResourceName}/{id}");
-            if (!response.IsSuccessStatusCode)
+            if (response.StatusCode == HttpStatusCode.NotFound)
             {
-                throw new Exception($"The response status \"{response.StatusCode}\" is not a success (reason=\"{response.ReasonPhrase}\")");
+                // returns no item instead of an error, so that the controller answers 404 too
+                return default;
             }
+
+            EnsureSuccess(response);
 
             return await response.Content.ReadFromJsonAsync<T>();
         }
@@ -34,10 +39,7 @@
         public async Task<List<T>> FindAllAsync()
         {
             var response = await Client.GetAsync($"/{ResourceName}");
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception($"The response status \"{response.StatusCode}\" is not a success (reason=\"{response.ReasonPhrase}\")");
-            }
+            EnsureSuccess(response);
 
             return await response.Content.ReadFromJsonAsync<List<T>>() ?? [];
         }
@@ -45,30 +47,32 @@
         public async Task<T> CreateAsync(T input)
         {
             var response = await Client.PostAsJsonAsync($"/{ResourceName}", input);
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception($"The response status \"{response.StatusCode}\" is not a success (reason=\"{response.ReasonPhrase}\")");
-            }
+            EnsureSuccess(response);
 
-            return await response.Content.ReadFromJsonAsync<T>() ?? throw new Exception("Successful creation but no data received in return");
+            return await response.Content.ReadFromJsonAsync<T>() ?? throw new InvalidOperationException("Successful creation but no data received in return");
         }
 
         public async Task UpdateAsync(string id, T input)
         {
             var response = await Client.PutAsJsonAsync($"/{ResourceName}/{id}", input);
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception($"The response status \"{response.StatusCode}\" is not a success (reason=\"{response.ReasonPhrase}\")");
-            }
+            EnsureSuccess(response);
         }
 
         public async Task DeleteAsync(string id)
         {
             var response = await Client.DeleteAsync($"/{ResourceName}/{id}");
-            if (!response.IsSuccessStatusCode)
+            EnsureSuccess(response);
+        }
+
+        private static void EnsureSuccess(HttpResponseMessage response)
+        {
+            if (response.StatusCode == HttpStatusCode.BadRequest)
             {
-                throw new Exception($"The response status \"{response.StatusCode}\" is not a success (reason=\"{response.ReasonPhrase}\")");
+                // keeps the 400 status, because the input comes from the caller of this API
+                throw new InvalidRequestException("The CRM Data API refused the request as not valid.");
             }
+
+            response.EnsureSuccessStatusCode();
         }
     }
 }

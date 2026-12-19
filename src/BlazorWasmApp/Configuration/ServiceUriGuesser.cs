@@ -1,37 +1,40 @@
-﻿using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 namespace Devpro.SalesPortal.BlazorWasmApp.Configuration
 {
-    public class ServiceUriGuesser
+    public static class ServiceUriGuesser
     {
+        // maps the port of the web app to the port of the CRM Adapter, as the launch settings and compose.yaml define them
+        private static readonly Dictionary<int, int> s_localBackendPorts = new()
+        {
+            [5268] = 5261,
+            [7212] = 7021,
+            [9001] = 9002
+        };
+
         public static Uri GuessBackendUri(WebAssemblyHostBuilder builder)
         {
             var hostAddress = builder.HostEnvironment.BaseAddress;
 
-            var backendUri = FindAndReplaceBackendUri(hostAddress);
+            var backendUri = FindBackendUri(hostAddress, builder.Configuration["CrmAdapterWebApi:Url"]);
 
             Console.WriteLine(string.Format("Found backend URI {0}", backendUri));
 
             return backendUri;
         }
 
-        private static Uri FindAndReplaceBackendUri(string hostAddress)
+        public static Uri FindBackendUri(string hostAddress, string? configuredUrl = null)
         {
-            // TODO: this method should be unit tested
-
-            if (hostAddress == "http://localhost:5268/")
+            if (!string.IsNullOrEmpty(configuredUrl))
             {
-                return new Uri("http://localhost:5261/");
+                return new Uri(configuredUrl);
             }
 
-            if (hostAddress == "https://localhost:7212/")
-            {
-                return new Uri("https://localhost:7021/");
-            }
+            var hostUri = new Uri(hostAddress);
 
-            if (hostAddress == "http://localhost:9001/")
+            if (hostUri.Host == "localhost" && s_localBackendPorts.TryGetValue(hostUri.Port, out var backendPort))
             {
-                return new Uri("http://localhost:9002/");
+                return new UriBuilder(hostUri) { Port = backendPort }.Uri;
             }
 
             return new Uri(hostAddress.Replace("sales-portal", "crm-adapter"));

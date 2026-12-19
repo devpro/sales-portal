@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Devpro.Common.AspNetCore.WebApi.DependencyInjection
@@ -16,7 +16,9 @@ namespace Devpro.Common.AspNetCore.WebApi.DependencyInjection
                         builder
                             .WithOrigins(allowedOrigins.ToArray())
                             .AllowAnyHeader()
-                            .AllowAnyMethod();
+                            .AllowAnyMethod()
+                            // lets a web app send its session cookie, from the listed origins only
+                            .AllowCredentials();
                     });
             });
 

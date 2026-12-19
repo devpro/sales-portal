@@ -1,39 +1,41 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">Sales Portal</a>
-        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-    </div>
-</div>
+@inject AccessStateProvider Access
+@inject NavigationManager Navigation
+@inject ToastService Toasts
 
-<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="opportunities">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Opportunities
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="customers">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Customers
-            </NavLink>
-        </div>
+<aside class="side">
+    <a class="brand" href="">
+        <span class="mark" aria-hidden="true"><Icon Name="brand" /></span>
+        <span>Sales Portal</span>
+    </a>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" aria-label="Main">
+        <NavLink href="" Match="NavLinkMatch.All" ActiveClass="active"><Icon Name="overview" />Home</NavLink>
+        <NavLink href="opportunities" ActiveClass="active"><Icon Name="opportunities" />Opportunities</NavLink>
+        <NavLink href="customers" ActiveClass="active"><Icon Name="customers" />Customers</NavLink>
     </nav>
-</div>
+    <AuthorizeView Roles="Admin">
+        <div class="nav-label" style="margin-top: 22px">Admin</div>
+        <nav class="nav" aria-label="Admin">
+            <NavLink href="users" ActiveClass="active"><Icon Name="shield" />Users</NavLink>
+        </nav>
+    </AuthorizeView>
+    <AuthorizeView>
+        <div class="me">
+            <Avatar Name="@(context.User.Identity?.Name ?? string.Empty)" Class="round" />
+            <div class="txt">
+                <div class="name">@context.User.Identity?.Name</div>
+                <div class="role">@(context.User.IsInRole("Admin") ? "Admin" : "User")</div>
+            </div>
+            <button type="button" class="btn btn-icon" aria-label="Sign out" title="Sign out" @onclick="SignOutAsync"><Icon Name="signout" /></button>
+        </div>
+    </AuthorizeView>
+</aside>
 
 @code {
-    private bool collapseNavMenu = true;
-
-    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
-
-    private void ToggleNavMenu()
+    private async Task SignOutAsync()
     {
-        collapseNavMenu = !collapseNavMenu;
+        await Access.SignOutAsync();
+        Navigation.NavigateTo("signin");
+        Toasts.Show("Signed out");
     }
 }

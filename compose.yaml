@@ -1,17 +1,19 @@
 services:
   front:
-    image: salesportalwasmapp
+    image: salesportalwasmapp:latest${IMAGE_SUFFIX:-}
     build:
       context: .
       dockerfile: ./src/BlazorWasmApp/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
     ports:
-      - "9001:80"
+      - "9001:8080"
     depends_on:
       - adapter
+    cap_add:
+      - SYS_PTRACE
   adapter:
-    image: crmadapterwebapi
+    image: crmadapterwebapi:latest${IMAGE_SUFFIX:-}
     build:
       context: .
       dockerfile: ./src/CrmAdapterWebApi/Dockerfile
@@ -21,18 +23,27 @@ services:
       - Logging__LogLevel__Default=Information
       - Logging__LogLevel__Microsoft.AspNetCore=Information
       - Logging__LogLevel__Devpro=Debug
+      - Access__InitialAdmin__Email=admin@localhost.test
+      - Access__InitialAdmin__Password=local-admin-password
       - AllowedOrigins__0=http://localhost:9001
       - Application__IsHttpsRedirectionEnabled=false
       - Application__IsOpenTelemetryEnabled=true
       - Application__IsSwaggerEnabled=true
+      - CrmDataWebApi__ApiKey=local-crm-data-api-key
       - CrmDataWebApi__Url=http://data:8080
+      - ConnectionStrings__MongoDbLocal=mongodb://mongodb:27017/?readPreference=primary&appname=SalesPortalCrmAdapterWebApi&directConnection=true&ssl=false
+      - MongoDb__ConnectionStringName=MongoDbLocal
+      - MongoDb__DatabaseName=crm_access_dev
       - OpenTelemetry__CollectorEndpoint=http://otelcollector:4317
     ports:
       - "9002:8080"
     depends_on:
       - data
+      - mongodb
+    cap_add:
+      - SYS_PTRACE
   data:
-    image: crmdatawebapi
+    image: crmdatawebapi:latest${IMAGE_SUFFIX:-}
     build:
       context: .
       dockerfile: ./src/CrmDataWebApi/Dockerfile
@@ -44,6 +55,7 @@ services:
       - AllowedOrigins__0=http://localhost:9002
       - AllowedOrigins__1=http://adapter:9002
       - Application__IsHttpsRedirectionEnabled=false
+      - Authentication__ApiKey=local-crm-data-api-key
       - Application__IsOpenTelemetryEnabled=true
       - Application__IsSwaggerEnabled=true
       - ConnectionStrings__MongoDbLocal=mongodb://mongodb:27017/?readPreference=primary&appname=SalesPortalCrmDataWebApi&directConnection=true&ssl=false
@@ -55,8 +67,10 @@ services:
     depends_on:
       - mongodb
       - otelcollector
+    cap_add:
+      - SYS_PTRACE
   otelcollector:
-    image: otel/opentelemetry-collector-contrib
+    image: otel/opentelemetry-collector-contrib:latest${IMAGE_SUFFIX:-}
     command: [--config=/etc/otel-collector-config.yaml]
     volumes:
       - ./.docker/otel-collector-config.yaml:/etc/otel-collector-config.yaml
@@ -65,16 +79,20 @@ services:
       # - MONGODB_USERNAME=
       # - MONGODB_PASSWORD=
     ports:
-      - 1888:1888   # pprof extension
-      - 8888:8888   # Prometheus metrics exposed by the collector
-      - 8889:8889   # Prometheus exporter metrics
-      - 13133:13133 # health_check extension
-      - 4317:4317   # OTLP gRPC receiver
-      - 4318:4318   # OTLP http receiver
-      - 55679:55679 # zpages extension
+      - 1888:1888    # pprof extension
+      - 8888:8888    # Prometheus metrics exposed by the collector
+      - 8889:8889    # Prometheus exporter metrics
+      - 13133:13133  # health_check extension
+      - 4317:4317    # OTLP gRPC receiver
+      - 4318:4318    # OTLP http receiver
+      - 55679:55679  # zpages extension
     depends_on:
       - mongodb
+    cap_add:
+      - SYS_PTRACE
   mongodb:
-    image: mongo:8.0
+    image: mongo:9.0${IMAGE_SUFFIX:-}
     ports:
       - "27017:27017"
+    cap_add:
+      - SYS_PTRACE

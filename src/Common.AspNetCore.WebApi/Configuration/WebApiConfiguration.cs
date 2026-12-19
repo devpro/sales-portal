@@ -1,7 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.Extensions.Configuration;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 namespace Devpro.Common.AspNetCore.WebApi.Configuration
 {
@@ -25,7 +25,7 @@ namespace Devpro.Common.AspNetCore.WebApi.Configuration
 
         public static string HealthCheckEndpoint => "/health";
 
-        public OpenApiInfo OpenApi => TryGetSection("OpenApi").Get<OpenApiInfo>() ?? throw new Exception("OpenApi configuration missing");
+        public OpenApiInfo OpenApi => TryGetSection("OpenApi").Get<OpenApiInfo>() ?? throw new InvalidOperationException("OpenApi configuration missing");
 
         public string OpenTelemetryService => TryGetSection("OpenTelemetry:ServiceName").Get<string>() ?? "";
 

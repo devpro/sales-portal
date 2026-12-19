@@ -1,4 +1,4 @@
-﻿using MongoDB.Bson;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Driver;
 using MongoDB.Driver.Core.Extensions.DiagnosticSources;
@@ -25,7 +25,7 @@ namespace Devpro.Common.MongoDb
         /// <remarks>
         /// See https://github.com/mongodb/mongo-csharp-driver/tree/master/src/MongoDB.Bson/Serialization/Conventions
         /// </remarks>
-        protected virtual void RegisterConventions()
+        private static void RegisterConventions()
         {
             var pack = new ConventionPack
             {

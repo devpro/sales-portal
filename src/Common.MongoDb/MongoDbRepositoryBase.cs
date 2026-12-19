@@ -1,9 +1,9 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 
 namespace Devpro.Common.MongoDb
 {
-    public abstract class MongoDbRepositoryBase
+    public abstract partial class MongoDbRepositoryBase
     {
         private readonly IMongoClientFactory _mongoClientFactory;
 
@@ -21,9 +21,9 @@ namespace Devpro.Common.MongoDb
             _logger = logger;
             _configuration = configuration;
 
-            _logger.LogDebug("Opening connection to MongoDB");
+            LogConnectionOpening();
             _mongoClient = _mongoClientFactory.CreateClient(_configuration.ConnectionString);
-            _logger.LogDebug("Getting database {DatabaseName}", _configuration.DatabaseName);
+            LogDatabaseGetting(_configuration.DatabaseName);
             _mongoDatabase = _mongoClient.GetDatabase(_configuration.DatabaseName);
         }
 
@@ -33,5 +33,11 @@ namespace Devpro.Common.MongoDb
         {
             return _mongoDatabase.GetCollection<T>(CollectionName);
         }
+
+        [LoggerMessage(Level = LogLevel.Debug, Message = "Opening connection to MongoDB")]
+        private partial void LogConnectionOpening();
+
+        [LoggerMessage(Level = LogLevel.Debug, Message = "Getting database {DatabaseName}")]
+        private partial void LogDatabaseGetting(string databaseName);
     }
 }

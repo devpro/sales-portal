@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Devpro.Common.DataModel;
 using Microsoft.AspNetCore.Mvc;
@@ -6,8 +6,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Devpro.Common.AspNetCore.Mvc
 {
-    public abstract class CrudControllerBase<T> : ControllerBase
-        where T : IDto
+    [InvalidRequestExceptionFilter]
+    public abstract partial class CrudControllerBase<T> : ControllerBase
+        where T : class, IDto
     {
         private readonly ILogger _logger;
 
@@ -25,7 +26,7 @@ namespace Devpro.Common.AspNetCore.Mvc
         public virtual async Task<ActionResult<List<T>>> Get()
         {
             var items = await _repository.FindAllAsync();
-            _logger.LogInformation("Get all items returns {Count} elements", items.Count);
+            LogItemsFound(items.Count);
             return Ok(items);
         }
 
@@ -47,7 +48,7 @@ namespace Devpro.Common.AspNetCore.Mvc
                 return NotFound();
             }
 
-            _logger.LogInformation("Get item by id returns element {Name}", item.Name);
+            LogItemFound(item.Name);
 
             return Ok(item);
         }
@@ -57,7 +58,7 @@ namespace Devpro.Common.AspNetCore.Mvc
         public async Task<IActionResult> Post([FromBody] T input)
         {
             var item = await _repository.CreateAsync(input);
-            _logger.LogInformation("Item created {Id} {Name}", item.Id, item.Name);
+            LogItemCreated(item.Id, item.Name);
             // beware: ASP.NET removes "Async" from method names (see https://stackoverflow.com/a/63834605/12866734)
             return CreatedAtAction(nameof(GetById), new { id = item.Id }, item);
         }
@@ -79,7 +80,7 @@ namespace Devpro.Common.AspNetCore.Mvc
             }
 
             await _repository.UpdateAsync(id, input);
-            _logger.LogInformation("Item updated {Id}", id);
+            LogItemUpdated(id);
             return NoContent();
         }
 
@@ -95,8 +96,23 @@ namespace Devpro.Common.AspNetCore.Mvc
             }
 
             await _repository.DeleteAsync(id);
-            _logger.LogInformation("Item deleted {Id}", id);
+            LogItemDeleted(id);
             return NoContent();
         }
+
+        [LoggerMessage(Level = LogLevel.Information, Message = "Get all items returns {Count} elements")]
+        private partial void LogItemsFound(int count);
+
+        [LoggerMessage(Level = LogLevel.Information, Message = "Get item by id returns element {Name}")]
+        private partial void LogItemFound(string name);
+
+        [LoggerMessage(Level = LogLevel.Information, Message = "Item created {Id} {Name}")]
+        private partial void LogItemCreated(string id, string name);
+
+        [LoggerMessage(Level = LogLevel.Information, Message = "Item updated {Id}")]
+        private partial void LogItemUpdated(string id);
+
+        [LoggerMessage(Level = LogLevel.Information, Message = "Item deleted {Id}")]
+        private partial void LogItemDeleted(string id);
     }
 }

@@ -1,7 +1,97 @@
-﻿@page "/"
+@page "/"
+@attribute [Authorize]
+@inject HttpClient Http
 
 <PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<header class="head">
+    <div>
+        <div class="eyebrow">Today</div>
+        <h1 tabindex="-1">@Greeting</h1>
+        <p class="sub">Here is where the sales activity stands.</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-ghost" href="customers?create=true"><Icon Name="plus" />Customer</a>
+        <a class="btn btn-primary" href="opportunities?create=true"><Icon Name="plus" />Opportunity</a>
+    </div>
+</header>
 
-Welcome to your new app.
+@if (loadError is not null)
+{
+    <div class="error" role="alert"><Icon Name="alert" /><span>@loadError</span></div>
+}
+
+<section class="stats">
+    <a class="stat" href="opportunities" style="--tint: hsl(36 80% 50% / .35); --tint-solid: hsl(36 85% 70%)">
+        <span class="label"><Icon Name="opportunities" />Opportunities</span>
+        <span class="value">@Count(opportunities)</span>
+        <span class="go">Open the pipeline &rarr;</span>
+    </a>
+    <a class="stat" href="customers" style="--tint: hsl(200 80% 50% / .35); --tint-solid: hsl(200 85% 70%)">
+        <span class="label"><Icon Name="customers" />Customers</span>
+        <span class="value">@Count(customers)</span>
+        <span class="go">Open the accounts &rarr;</span>
+    </a>
+</section>
+
+<section class="cols">
+    <div class="card">
+        <div class="card-head"><h2>Latest opportunities</h2><a class="linkish" href="opportunities">See all</a></div>
+        <ul class="recent">
+            @foreach (var item in Latest(opportunities))
+            {
+                <li><a href="opportunities?open=@item.Id"><Avatar Name="@item.Name" /><span>@item.Name</span><span class="meta">@ShortId(item.Id)</span></a></li>
+            }
+        </ul>
+    </div>
+    <div class="card">
+        <div class="card-head"><h2>Latest customers</h2><a class="linkish" href="customers">See all</a></div>
+        <ul class="recent">
+            @foreach (var item in Latest(customers))
+            {
+                <li><a href="customers?open=@item.Id"><Avatar Name="@item.Name" Class="round" /><span>@item.Name</span><span class="meta">@ShortId(item.Id)</span></a></li>
+            }
+        </ul>
+    </div>
+</section>
+
+@code {
+    private CustomerDto[]? customers;
+    private OpportunityDto[]? opportunities;
+    private string? loadError;
+
+    private static string Greeting
+    {
+        get
+        {
+            var hour = DateTime.Now.Hour;
+            if (hour < 12)
+            {
+                return "Good morning";
+            }
+
+            return hour < 18 ? "Good afternoon" : "Good evening";
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var customersCall = Http.GetFromJsonAsync<CustomerDto[]>("customers");
+            var opportunitiesCall = Http.GetFromJsonAsync<OpportunityDto[]>("opportunities");
+            customers = await customersCall ?? [];
+            opportunities = await opportunitiesCall ?? [];
+        }
+        catch (HttpRequestException)
+        {
+            loadError = "The figures could not be loaded. The service is not reachable.";
+        }
+    }
+
+    private string Count<T>(T[]? list) => list?.Length.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? (loadError is null ? "..." : "-");
+
+    private static IEnumerable<T> Latest<T>(T[]? list) => (list ?? []).TakeLast(5).Reverse();
+
+    private static string ShortId(string id) => id.Length > 6 ? id[^6..] : id;
+}

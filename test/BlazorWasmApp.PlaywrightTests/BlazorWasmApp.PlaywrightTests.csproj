@@ -1,0 +1,31 @@
+<!-- uses the Web SDK, because only this SDK collects the static assets of the referenced Blazor WebAssembly project -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests</AssemblyName>
+    <RootNamespace>Devpro.SalesPortal.BlazorWasmApp.PlaywrightTests</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="Microsoft.Playwright.Xunit.v3" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BlazorWasmApp\BlazorWasmApp.csproj" />
+    <ProjectReference Include="..\..\src\CrmAdapterWebApi\CrmAdapterWebApi.csproj" />
+    <ProjectReference Include="..\..\src\CrmDataWebApi\CrmDataWebApi.csproj" />
+  </ItemGroup>
+
+</Project>

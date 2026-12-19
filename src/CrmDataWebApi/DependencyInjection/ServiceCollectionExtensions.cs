@@ -1,4 +1,6 @@
-﻿using Devpro.SalesPortal.CrmDataWebApi.Repositories;
+using Devpro.SalesPortal.CrmDataWebApi.Entities;
+using Devpro.SalesPortal.CrmDataWebApi.Mapping;
+using Devpro.SalesPortal.CrmDataWebApi.Repositories;
 using Devpro.SalesPortal.SalesDomain.Dtos;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -8,23 +10,8 @@ namespace Devpro.SalesPortal.CrmDataWebApi.DependencyInjection
     {
         internal static IServiceCollection AddMapping(this IServiceCollection services)
         {
-            // AutoMapper
-            services.AddSingleton(serviceProvider =>
-            {
-                var loggerFactory = serviceProvider.GetService<ILoggerFactory>();
-
-                var mapperConfiguration = new MapperConfiguration(x =>
-                {
-                    x.AddProfile(new Mapping.CrmDataMappingProfile());
-                    x.CreateMap<MongoDB.Bson.ObjectId, string>().ConvertUsing<Mapping.ObjectIdToStringConverter>();
-                    x.CreateMap<string, MongoDB.Bson.ObjectId>().ConvertUsing<Mapping.StringToObjectIdConverter>();
-                    x.AllowNullCollections = true;
-                }, loggerFactory);
-
-                var mapper = mapperConfiguration.CreateMapper();
-                mapper.ConfigurationProvider.AssertConfigurationIsValid();
-                return mapper;
-            });
+            services.TryAddSingleton<IStorageMapper<CustomerDto, Customer>, CustomerStorageMapper>();
+            services.TryAddSingleton<IStorageMapper<OpportunityDto, Opportunity>, OpportunityStorageMapper>();
 
             return services;
         }

@@ -1,0 +1,398 @@
+@page "/users"
+@attribute [Authorize(Roles = "Admin")]
+@implements IDisposable
+@inject HttpClient Http
+@inject ToastService Toasts
+@inject ShortcutService Shortcuts
+@inject AccessStateProvider Access
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Users</PageTitle>
+
+<header class="head">
+    <div>
+        <div class="eyebrow">Admin</div>
+        <h1 tabindex="-1">Users</h1>
+        <p class="sub">@Subtitle</p>
+    </div>
+    <div class="actions">
+        <label class="search">
+            <Icon Name="search" />
+            <input class="input" id="search" type="search" placeholder="Search users" aria-label="Search users" @bind="search" @bind:event="oninput" />
+            <kbd>/</kbd>
+        </label>
+        <button type="button" class="btn btn-primary" @onclick="ShowInvite">Invite user <kbd>N</kbd></button>
+    </div>
+</header>
+
+@if (error is not null)
+{
+    <div class="error" role="alert"><Icon Name="alert" /><span>@error</span></div>
+}
+
+<div class="work">
+    <section aria-label="User list">
+        @if (users is null)
+        {
+            <div class="card" style="padding: 18px"><p class="placeholder">Loading...</p></div>
+        }
+        else if (VisibleUsers().Count == 0)
+        {
+            <div class="card"><EmptyState Title="No match" IconName="search">Nothing is named like "@search.Trim()".</EmptyState></div>
+        }
+        else
+        {
+            <div class="card" style="overflow: hidden">
+                <table class="table">
+                    <thead>
+                        <tr><th scope="col">User</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col" class="id col">Last sign-in</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in VisibleUsers())
+                        {
+                            <tr class="@(selectedId == user.Id ? "sel" : null)">
+                                <td>
+                                    <button type="button" class="row-btn" aria-label="@user.Email" @onclick="() => Select(user.Id)">
+                                        <Avatar Name="@Label(user)" Class="round" />
+                                        <span>@(string.IsNullOrEmpty(user.Name) ? "Invitation pending" : user.Name)<span class="email">@user.Email</span></span>
+                                    </button>
+                                </td>
+                                <td class="cell"><span class="badge @(user.Role == UserRole.Admin ? "admin" : null)">@user.Role</span></td>
+                                <td class="cell">
+                                    <span class="status" style="--c:@StatusColor(user.Status)">@StatusText(user.Status)</span>
+                                    @if (user.LockedUntil is not null)
+                                    {
+                                        <span class="email">Locked until @When(user.LockedUntil)</span>
+                                    }
+                                </td>
+                                <td class="cell id col" style="font-family: var(--font); font-size: 13px">@When(user.LastSignInAt)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <aside class="card panel" aria-label="Details">
+        @if (inviting)
+        {
+            <form @onsubmit="InviteAsync" @onsubmit:preventDefault novalidate>
+                <div class="panel-top">
+                    <div class="who">
+                        <span class="av lg round" style="--h:36" aria-hidden="true"><Icon Name="mail" /></span>
+                        <div><h2>Invite a user</h2><div class="kind">The link goes by any channel</div></div>
+                    </div>
+                    <button type="button" class="btn btn-icon" aria-label="Close panel" @onclick="Close"><Icon Name="close" /></button>
+                </div>
+                <div class="field">
+                    <label for="invite-email">Email</label>
+                    <input class="input" id="invite-email" type="email" autocomplete="off" placeholder="name@company.com" @bind="inviteEmail" @bind:event="oninput" />
+                </div>
+                <div class="field">
+                    <span class="field-label" id="invite-role">Role</span>
+                    <RoleSwitch Role="inviteRole" RoleChanged="r => inviteRole = r" LabelledBy="invite-role" />
+                </div>
+                <p class="note">@(inviteRole == UserRole.Admin ? "An admin manages the users and works with the CRM." : "A user works with customers and opportunities.")</p>
+                <div class="panel-foot">
+                    <button type="button" class="btn btn-ghost" @onclick="Close">Cancel</button>
+                    <button type="submit" class="btn btn-primary" disabled="@(busy || !inviteEmail.Contains('@'))">Create invitation</button>
+                </div>
+            </form>
+        }
+        else if (Selected is { } user)
+        {
+            var isSelf = user.Id == Access.CurrentUser?.Id;
+            <div class="panel-top">
+                <div class="who">
+                    <Avatar Name="@Label(user)" Class="lg round" />
+                    <div style="min-width: 0"><h2>@(string.IsNullOrEmpty(user.Name) ? "Invitation pending" : user.Name)</h2><div class="kind">@user.Email</div></div>
+                </div>
+                <button type="button" class="btn btn-icon" aria-label="Close panel" @onclick="Close"><Icon Name="close" /></button>
+            </div>
+
+            @if (links.TryGetValue(user.Id, out var link))
+            {
+                <div class="linkbox">
+                    <div class="title"><Icon Name="link" />@(link.Kind == AccessLinkKind.Invitation ? "Invitation link" : "Password reset link")</div>
+                    <div class="copy">
+                        <input class="input" id="link" readonly value="@LinkUrl(link)" aria-label="Link" />
+                        <button type="button" class="btn btn-ghost" @onclick="() => CopyAsync(link)">Copy</button>
+                    </div>
+                    <p>Send it to @user.Email. It works once and expires on @link.ExpiresAt.ToLocalTime().ToString("d MMM, HH:mm", System.Globalization.CultureInfo.InvariantCulture).</p>
+                </div>
+            }
+            else if (user.LinkExpiresAt is { } expires)
+            {
+                <p class="note" style="margin-top: 0">A link is active until @expires.ToLocalTime().ToString("d MMM, HH:mm", System.Globalization.CultureInfo.InvariantCulture). Only its creator could copy it: a new link replaces it.</p>
+            }
+
+            @if (user.LockedUntil is { } locked)
+            {
+                <p class="note" style="margin-top: 0">Locked after repeated sign-in failures, until @When(locked). A password reset ends the lock.</p>
+            }
+
+            <div class="field">
+                <span class="field-label" id="user-role">Role</span>
+                <RoleSwitch Role="user.Role" RoleChanged="r => ChangeRoleAsync(user, r)" LabelledBy="user-role" Disabled="@(isSelf || user.Status == UserStatus.Disabled || busy)" />
+            </div>
+            @if (isSelf)
+            {
+                <p class="note">Another admin has to change this role, so that at least one admin always remains.</p>
+            }
+
+            <div class="stack">
+                @if (user.Status == UserStatus.Invited)
+                {
+                    <button type="button" class="btn btn-ghost" disabled="@busy" @onclick="() => CreateLinkAsync(user)"><Icon Name="refresh" />Create a new link</button>
+                    <button type="button" class="btn btn-danger" style="margin: 0" disabled="@busy" @onclick="() => RevokeAsync(user)"><Icon Name="close" />Revoke the invitation</button>
+                }
+                else if (user.Status == UserStatus.Disabled)
+                {
+                    <button type="button" class="btn btn-ghost" disabled="@busy" @onclick="() => SetAccessAsync(user, true)"><Icon Name="check" />Restore access</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-ghost" disabled="@busy" @onclick="() => CreateLinkAsync(user)"><Icon Name="lock" />Create a password reset link</button>
+                    @if (!isSelf)
+                    {
+                        <button type="button" class="btn btn-danger" style="margin: 0" disabled="@busy" @onclick="() => SetAccessAsync(user, false)"><Icon Name="ban" />Remove access</button>
+                    }
+                }
+            </div>
+            <div class="panel-foot" style="justify-content: space-between; color: var(--faint); font-size: 12.5px">
+                <span class="status" style="--c:@StatusColor(user.Status)">@StatusText(user.Status)</span>
+                <span>Last sign-in: @When(user.LastSignInAt)</span>
+            </div>
+        }
+        else
+        {
+            <EmptyState Title="No user selected">Pick a user to manage the access, or press <kbd>N</kbd> to invite one.</EmptyState>
+        }
+    </aside>
+</div>
+
+@code {
+    private List<UserDto>? users;
+    private readonly Dictionary<string, AccessLinkDto> links = [];
+    private string? selectedId;
+    private string search = string.Empty;
+    private string? error;
+    private bool busy;
+    private bool inviting;
+    private string inviteEmail = string.Empty;
+    private UserRole inviteRole = UserRole.User;
+
+    private UserDto? Selected => users?.Find(x => x.Id == selectedId);
+
+    private List<UserDto> VisibleUsers()
+    {
+        var term = search.Trim();
+        return (users ?? []).Where(x => term.Length == 0
+                || x.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || x.Email.Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    private string Subtitle
+    {
+        get
+        {
+            if (users is null)
+            {
+                return "Loading...";
+            }
+
+            var total = users.Count == 1 ? "1 user" : $"{users.Count} users";
+            var pending = users.Count(x => x.Status == UserStatus.Invited);
+            if (pending == 0)
+            {
+                return total;
+            }
+
+            return pending == 1 ? $"{total}, 1 invitation pending" : $"{total}, {pending} invitations pending";
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shortcuts.Pressed += OnShortcutAsync;
+        await LoadAsync();
+    }
+
+    public void Dispose() => Shortcuts.Pressed -= OnShortcutAsync;
+
+    private static string Label(UserDto user) => string.IsNullOrEmpty(user.Name) ? user.Email : user.Name;
+
+    private static string When(DateTimeOffset? at) => at?.ToLocalTime().ToString("d MMM, HH:mm", System.Globalization.CultureInfo.InvariantCulture) ?? "Never";
+
+    private static string StatusText(UserStatus status) => status switch
+    {
+        UserStatus.Invited => "Invited",
+        UserStatus.ResetPending => "Reset pending",
+        UserStatus.Disabled => "No access",
+        _ => "Active"
+    };
+
+    private static string StatusColor(UserStatus status) => status switch
+    {
+        UserStatus.Invited => "var(--accent)",
+        UserStatus.ResetPending => "#8fb4ff",
+        UserStatus.Disabled => "var(--faint)",
+        _ => "var(--ok)"
+    };
+
+    private string LinkUrl(AccessLinkDto link) => $"{Navigation.BaseUri}{(link.Kind == AccessLinkKind.Invitation ? "invite" : "reset")}/{link.Token}";
+
+    private async Task OnShortcutAsync(string key)
+    {
+        if (key == "n")
+        {
+            ShowInvite();
+        }
+        else if (key == "escape")
+        {
+            Close();
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            users = await Http.GetFromJsonAsync<List<UserDto>>("users");
+            error = null;
+        }
+        catch (HttpRequestException)
+        {
+            error = "The users could not be loaded. The service is not reachable.";
+        }
+    }
+
+    private void Select(string id)
+    {
+        inviting = false;
+        selectedId = id;
+    }
+
+    private void ShowInvite()
+    {
+        selectedId = null;
+        inviting = true;
+        inviteEmail = string.Empty;
+        inviteRole = UserRole.User;
+    }
+
+    private void Close()
+    {
+        inviting = false;
+        selectedId = null;
+    }
+
+    private async Task InviteAsync()
+    {
+        using var response = await SendAsync(() => Http.PostAsJsonAsync("users", new InvitationRequest(inviteEmail, inviteRole)));
+        if (response?.IsSuccessStatusCode == true)
+        {
+            var link = (await response.Content.ReadFromJsonAsync<AccessLinkDto>())!;
+            links[link.UserId] = link;
+            await LoadAsync();
+            Select(link.UserId);
+            Toasts.Show("Invitation created. Copy the link to send it.");
+        }
+    }
+
+    private async Task CreateLinkAsync(UserDto user)
+    {
+        using var response = await SendAsync(() => Http.PostAsync($"users/{user.Id}/links", null));
+        if (response?.IsSuccessStatusCode == true)
+        {
+            var link = (await response.Content.ReadFromJsonAsync<AccessLinkDto>())!;
+            links[user.Id] = link;
+            await LoadAsync();
+            Toasts.Show(link.Kind == AccessLinkKind.Reset ? "Reset link created. The current password still works until it is used." : "New link created. The previous one no longer works.");
+        }
+    }
+
+    private async Task ChangeRoleAsync(UserDto user, UserRole role)
+    {
+        using var response = await SendAsync(() => Http.PutAsJsonAsync($"users/{user.Id}/role", new RoleChangeRequest(role)));
+        if (response?.IsSuccessStatusCode == true)
+        {
+            await LoadAsync();
+            Toasts.Show($"{Label(user)} is now {(role == UserRole.Admin ? "an admin" : "a user")}");
+        }
+    }
+
+    private async Task SetAccessAsync(UserDto user, bool isEnabled)
+    {
+        using var response = await SendAsync(() => Http.PutAsJsonAsync($"users/{user.Id}/access", new AccessChangeRequest(isEnabled)));
+        if (response?.IsSuccessStatusCode == true)
+        {
+            links.Remove(user.Id);
+            await LoadAsync();
+            Toasts.Show(isEnabled ? $"{Label(user)} has access again" : $"{Label(user)} is signed out and has no access", isEnabled ? null : () => SetAccessAsync(user, true));
+            StateHasChanged();
+        }
+    }
+
+    private async Task RevokeAsync(UserDto user)
+    {
+        using var response = await SendAsync(() => Http.DeleteAsync($"users/{user.Id}"));
+        if (response?.IsSuccessStatusCode == true)
+        {
+            links.Remove(user.Id);
+            Close();
+            await LoadAsync();
+            Toasts.Show($"Invitation for {user.Email} revoked");
+        }
+    }
+
+    private async Task CopyAsync(AccessLinkDto link)
+    {
+        var copied = await JS.InvokeAsync<bool>("salesPortal.copy", LinkUrl(link));
+        Toasts.Show(copied ? "Link copied" : "Select the link and copy it");
+    }
+
+    // shows the reason of a refusal, which the API gives as the title of a problem
+    private async Task<HttpResponseMessage?> SendAsync(Func<Task<HttpResponseMessage>> send)
+    {
+        busy = true;
+        error = null;
+        try
+        {
+            var response = await send();
+            if (!response.IsSuccessStatusCode)
+            {
+                var problem = await ReadProblemAsync(response);
+                error = problem ?? $"The change was refused: the service answered {(int)response.StatusCode}.";
+            }
+
+            return response;
+        }
+        catch (HttpRequestException)
+        {
+            error = "The service is not reachable.";
+            return null;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private static async Task<string?> ReadProblemAsync(HttpResponseMessage response)
+    {
+        try
+        {
+            var problem = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>();
+            return problem?.GetValueOrDefault("title")?.ToString();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+}

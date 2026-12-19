@@ -1,0 +1,40 @@
+# IstarCI configuration, read from the root of the repository.
+
+runner:
+  image: ghcr.io/devpro/ubuntu-dotnet:latest
+  images:
+    # runs the end-to-end tests, because only this image has the system libraries of Chromium
+    "build*": ghcr.io/devpro/ubuntu-dotnet-playwright:latest
+    "markup-lint*": ghcr.io/devpro/ubuntu-node:latest
+    "image-scan*": ghcr.io/devpro/ubuntu-node:latest
+  # The scan job builds images and scans them through the host Docker daemon.
+  docker: ["image-scan*"]
+  # The analysis runs against the SonarQube IstarCI starts on this machine, with a token made there.
+  sonarqube:
+    gate: true
+    profile: Sonar way comprehensive
+    projects:
+      - sales-portal
+
+workflow:
+  # fails the run when a workflow uses an action of an owner that is not trusted
+  onDisallowedAction: fail
+  allowedActions:
+    - actions/*
+    - github/*
+    - docker/*
+    - devpro/github-workflow-parts/*
+  # The repository carries a GitLab pipeline too, and the GitHub one is what a local run exercises.
+  provider: github
+  # The pipeline runs on a push to main only, so a local run on a feature branch names it instead of evaluating its triggers.
+  file: .github/workflows/ci.yaml
+  # Delivery publishes on a push to the default branch, which a local run must never reach.
+  exclude:
+    - pkg.yaml
+
+# Repository variables the pipeline reads, which a local run otherwise gets as placeholders, and an image tag refuses the uppercase in one.
+vars:
+  # sets a placeholder, because the local SonarQube has no organizations
+  SONAR_ORG: local
+  SONAR_PROJECT_KEY: sales-portal
+  DOCKERHUB_NAMESPACE: devprofr

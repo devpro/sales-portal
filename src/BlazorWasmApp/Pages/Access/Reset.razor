@@ -1,0 +1,47 @@
+@page "/reset/{Token}"
+@layout AuthLayout
+@inherits LinkPageBase
+@inject NavigationManager Navigation
+@inject ToastService Toasts
+
+<PageTitle>New password</PageTitle>
+
+@if (!IsLoaded)
+{
+    <p class="placeholder">Loading...</p>
+}
+else if (Link is null)
+{
+    <ExpiredLink />
+}
+else
+{
+    <form @onsubmit="ResetAsync" @onsubmit:preventDefault novalidate>
+        <h1 tabindex="-1">Set a new password</h1>
+        <p class="sub">An admin started a password reset.</p>
+        <div class="who-line"><Avatar Name="@Link.Email" Class="round" /><span>Account <strong>@Link.Email</strong></span></div>
+        @if (Error is not null)
+        {
+            <div class="error" role="alert"><Icon Name="alert" /><span>@Error</span></div>
+        }
+        <PasswordInput Id="password" Label="Password" AutoComplete="new-password" @bind-Value="Password" />
+        <PasswordInput Id="confirmation" Label="Confirm the password" AutoComplete="new-password" @bind-Value="Confirmation" />
+        <PasswordChecks IsLongEnough="IsLongEnough" IsSame="IsSame" />
+        <button type="submit" class="btn btn-primary" disabled="@(Busy || !IsSame)">Save the password</button>
+        <p class="auth-foot">Every other session of this account is signed out.</p>
+    </form>
+}
+
+@code {
+    protected override AccessLinkKind Kind => AccessLinkKind.Reset;
+
+    private async Task ResetAsync()
+    {
+        using var response = await SendAsync("access/resets/complete", new CompleteResetRequest(Token, Password));
+        if (response?.IsSuccessStatusCode == true)
+        {
+            Navigation.NavigateTo("signin");
+            Toasts.Show("Password saved. Sign in with the new password.");
+        }
+    }
+}
